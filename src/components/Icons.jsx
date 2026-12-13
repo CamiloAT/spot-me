@@ -1,0 +1,195 @@
+const Svg = ({ size = 20, children, className = '', ...props }) => (
+  <svg
+    className={`icon ${className}`.trim()}
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    {...props}
+  >
+    {children}
+  </svg>
+)
+
+export function LogoMark({ size = 42, className = '' }) {
+  return (
+    <svg
+      className={`logo-mark ${className}`.trim()}
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect width="64" height="64" rx="17" fill="#173b2f" />
+      <circle cx="31" cy="33" r="16" fill="none" stroke="#f3ead9" strokeWidth="2.6" />
+      <text
+        x="31"
+        y="42.5"
+        textAnchor="middle"
+        fontFamily="Georgia, 'Times New Roman', serif"
+        fontSize="25"
+        fontWeight="700"
+        fill="#f3ead9"
+      >
+        S
+      </text>
+      <circle cx="48" cy="15" r="5" fill="#d9a441" />
+    </svg>
+  )
+}
+
+export const PlusIcon = (props) => (
+  <Svg {...props}>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+)
+
+export const ArrowLeftIcon = (props) => (
+  <Svg {...props}>
+    <path d="M19 12H5" />
+    <path d="M12 19l-7-7 7-7" />
+  </Svg>
+)
+
+export const ChevronRightIcon = (props) => (
+  <Svg {...props}>
+    <path d="M9 18l6-6-6-6" />
+  </Svg>
+)
+
+export const SearchIcon = (props) => (
+  <Svg {...props}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-3.2-3.2" />
+  </Svg>
+)
+
+export const CheckIcon = (props) => (
+  <Svg {...props}>
+    <path d="M20 6L9 17l-5-5" />
+  </Svg>
+)
+
+export const CheckCircleIcon = (props) => (
+  <Svg {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M8.5 12.5l2.5 2.5 4.5-5" />
+  </Svg>
+)
+
+export const PencilIcon = (props) => (
+  <Svg {...props}>
+    <path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
+  </Svg>
+)
+
+export const TrashIcon = (props) => (
+  <Svg {...props}>
+    <path d="M3 6h18" />
+    <path d="M8 6V4h8v2" />
+    <path d="M6 6l1 14h10l1-14" />
+    <path d="M10 11v6M14 11v6" />
+  </Svg>
+)
+
+export const XIcon = (props) => (
+  <Svg {...props}>
+    <path d="M18 6L6 18M6 6l12 12" />
+  </Svg>
+)
+
+export const CalendarIcon = (props) => (
+  <Svg {...props}>
+    <rect x="3" y="5" width="18" height="16" rx="2" />
+    <path d="M16 3v4M8 3v4M3 10h18" />
+  </Svg>
+)
+
+export const ArrowUpRightIcon = (props) => (
+  <Svg {...props}>
+    <path d="M7 17L17 7" />
+    <path d="M7 7h10v10" />
+  </Svg>
+)
+
+export const ArrowDownLeftIcon = (props) => (
+  <Svg {...props}>
+    <path d="M17 7L7 17" />
+    <path d="M17 17H7V7" />
+  </Svg>
+)
+
+export const PhoneIcon = (props) => (
+  <Svg {...props}>
+    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.2 2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z" />
+  </Svg>
+)
+
+export const NoteIcon = (props) => (
+  <Svg {...props}>
+    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+    <path d="M14 2v6h6" />
+    <path d="M8 13h8M8 17h5" />
+  </Svg>
+)
+
+export const DownloadIcon = (props) => (
+  <Svg {...props}>
+    <path d="M12 3v12" />
+    <path d="M7 10l5 5 5-5" />
+    <path d="M5 21h14" />
+  </Svg>
+)
+
+export const UsersIcon = (props) => (
+  <Svg {...props}>
+    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M23 21v-2a4 4 0 00-3-3.87" />
+    <path d="M16 3.13a4 4 0 010 7.75" />
+  </Svg>
+)
+
+export const WalletIcon = (props) => (
+  <Svg {...props}>
+    <rect x="2" y="6" width="20" height="13" rx="2" />
+    <path d="M2 10h20" />
+    <circle cx="17" cy="14.5" r="1" fill="currentColor" stroke="none" />
+  </Svg>
+)
+
+export const AlertTriangleIcon = (props) => (
+  <Svg {...props}>
+    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+    <path d="M12 9v4M12 17h.01" />
+  </Svg>
+)
+
+export const InfoIcon = (props) => (
+  <Svg {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
+  </Svg>
+)
+
+export const UserPlusIcon = (props) => (
+  <Svg {...props}>
+    <circle cx="9" cy="7" r="4" />
+    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+    <path d="M19 8v6M22 11h-6" />
+  </Svg>
+)
+
+export const LockIcon = (props) => (
+  <Svg {...props}>
+    <rect x="4" y="11" width="16" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 018 0v4" />
+  </Svg>
+)
