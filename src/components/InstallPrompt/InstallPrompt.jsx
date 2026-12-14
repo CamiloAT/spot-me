@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { DownloadIcon, XIcon } from './Icons'
+import Button from '../Button/Button'
+import IconButton from '../IconButton/IconButton'
+import { DownloadIcon, XIcon } from '../Icons/Icons'
+import './InstallPrompt.css'
 
 const DISMISS_KEY = 'spot-me:install-dismissed'
 
@@ -45,7 +48,7 @@ export default function InstallPrompt() {
     try {
       window.sessionStorage.setItem(DISMISS_KEY, '1')
     } catch {
-      /* sessionStorage puede estar bloqueado; no es crítico */
+      /* sessionStorage may be blocked; this is not critical */
     }
   }
 
@@ -60,17 +63,17 @@ export default function InstallPrompt() {
           Instálala y ábrela como una app, incluso sin internet.
         </p>
       </div>
-      <button type="button" className="btn btn--small btn--primary" onClick={handleInstall}>
+      <Button variant="primary" size="small" onClick={handleInstall}>
         Instalar
-      </button>
-      <button
-        type="button"
-        className="icon-button icon-button--sm install-banner__close"
+      </Button>
+      <IconButton
+        size="sm"
+        className="install-banner__close"
         onClick={handleDismiss}
         aria-label="Descartar aviso de instalación"
       >
         <XIcon size={16} />
-      </button>
+      </IconButton>
     </aside>
   )
 }

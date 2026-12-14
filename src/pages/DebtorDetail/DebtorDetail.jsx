@@ -1,74 +1,29 @@
 import { useMemo, useState } from 'react'
-import { getDebtorBalance, sortTransactions } from '../hooks/useDebtors'
-import { formatDate, formatMonth, monthKey } from '../utils/date'
-import { describeBalance, formatMoney } from '../utils/format'
-import Avatar from './Avatar'
-import ConfirmDialog from './ConfirmDialog'
-import DebtorForm from './DebtorForm'
-import EmptyState from './EmptyState'
-import TransactionForm from './TransactionForm'
+import Avatar from '../../components/Avatar/Avatar'
+import Badge from '../../components/Badge/Badge'
+import Button from '../../components/Button/Button'
+import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog'
+import DebtorForm from '../../components/DebtorForm/DebtorForm'
+import EmptyState from '../../components/EmptyState/EmptyState'
+import IconButton from '../../components/IconButton/IconButton'
+import TopBar from '../../components/TopBar/TopBar'
+import TransactionForm from '../../components/TransactionForm/TransactionForm'
+import TransactionItem from '../../components/TransactionItem/TransactionItem'
 import {
   ArrowDownLeftIcon,
-  ArrowLeftIcon,
   ArrowUpRightIcon,
   CheckIcon,
   NoteIcon,
   PencilIcon,
   PhoneIcon,
   TrashIcon,
-} from './Icons'
+} from '../../components/Icons/Icons'
+import { getDebtorBalance, sortTransactions } from '../../hooks/useDebtors'
+import { formatDate, formatMonth, monthKey } from '../../utils/date'
+import { describeBalance, formatMoney } from '../../utils/format'
+import './DebtorDetail.css'
 
-function TransactionRow({ transaction, onEdit, onDelete }) {
-  const isLoan = transaction.type === 'loan'
-  const label = isLoan ? 'préstamo' : 'devolución'
-
-  return (
-    <li className={`tx tx--${transaction.type}`}>
-      <span className="tx__icon">
-        {isLoan ? <ArrowUpRightIcon size={18} /> : <ArrowDownLeftIcon size={18} />}
-      </span>
-
-      <div className="tx__content">
-        <div className="tx__meta">
-          <span className="tx__type">{isLoan ? 'Préstamo' : 'Devolución'}</span>
-          <span className="tx__date">{formatDate(transaction.date)}</span>
-        </div>
-        <p className={`tx__reason ${transaction.reason ? '' : 'tx__reason--empty'}`}>
-          {transaction.reason || 'Sin motivo'}
-        </p>
-      </div>
-
-      <div className="tx__side">
-        <span className="tx__amount">
-          {isLoan ? '+' : '−'}
-          {formatMoney(transaction.amount)}
-        </span>
-        <div className="tx__actions">
-          <button
-            type="button"
-            className="icon-button icon-button--sm"
-            onClick={() => onEdit(transaction)}
-            aria-label={`Editar ${label} del ${formatDate(transaction.date)}`}
-            title="Editar movimiento"
-          >
-            <PencilIcon size={15} />
-          </button>
-          <button
-            type="button"
-            className="icon-button icon-button--sm icon-button--danger"
-            onClick={() => onDelete(transaction)}
-            aria-label={`Eliminar ${label} del ${formatDate(transaction.date)}`}
-            title="Eliminar movimiento"
-          >
-            <TrashIcon size={15} />
-          </button>
-        </div>
-      </div>
-    </li>
-  )
-}
-
-export default function DebtorDetailView({
+export default function DebtorDetail({
   debtor,
   onBack,
   onUpdateDebtor,
@@ -144,25 +99,14 @@ export default function DebtorDetailView({
 
   return (
     <main className="page page--detail">
-      <header className="detail-topbar">
-        <button
-          type="button"
-          className="icon-button"
-          onClick={onBack}
-          aria-label="Volver al inicio"
-        >
-          <ArrowLeftIcon />
-        </button>
-        <span className="detail-topbar__label">Cuenta</span>
-        <button
-          type="button"
-          className="icon-button"
+      <TopBar label="Cuenta" onBack={onBack}>
+        <IconButton
           onClick={() => setEditingDebtor(true)}
           aria-label="Editar datos del deudor"
         >
           <PencilIcon />
-        </button>
-      </header>
+        </IconButton>
+      </TopBar>
 
       <section className="profile">
         <Avatar name={debtor.name} size="lg" />
@@ -192,34 +136,36 @@ export default function DebtorDetailView({
                 ? 'Saldo a favor'
                 : 'Cuenta saldada'}
           </span>
-          <span className={`badge badge--${info.tone}`}>
-            {info.tone === 'settled' ? <CheckIcon size={12} /> : null}
+          <Badge
+            tone={info.tone}
+            icon={info.tone === 'settled' ? <CheckIcon size={12} /> : null}
+          >
             {info.label}
-          </span>
+          </Badge>
         </div>
         <p className="balance-panel__amount">{formatMoney(balance)}</p>
         <p className="balance-panel__hint">{balanceHint}</p>
       </section>
 
       <div className="detail-actions">
-        <button
-          type="button"
-          className="btn btn--primary btn--action"
+        <Button
+          variant="primary"
+          size="action"
           onClick={() => setTransactionModal({ initialType: 'loan' })}
           aria-label="Registrar préstamo"
         >
           <ArrowUpRightIcon size={18} />
           Préstamo
-        </button>
-        <button
-          type="button"
-          className="btn btn--payment btn--action"
+        </Button>
+        <Button
+          variant="payment"
+          size="action"
           onClick={() => setTransactionModal({ initialType: 'payment' })}
           aria-label="Registrar devolución"
         >
           <ArrowDownLeftIcon size={18} />
           Devolución
-        </button>
+        </Button>
       </div>
 
       <section className="history" aria-labelledby="history-title">
@@ -245,7 +191,7 @@ export default function DebtorDetailView({
                 <h3 className="history__month">{group.label}</h3>
                 <ul className="tx-list">
                   {group.items.map((transaction) => (
-                    <TransactionRow
+                    <TransactionItem
                       key={transaction.id}
                       transaction={transaction}
                       onEdit={(item) =>

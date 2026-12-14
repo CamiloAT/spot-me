@@ -10,7 +10,7 @@ const MAX_NOTE_LENGTH = 240
 const MAX_REASON_LENGTH = 240
 
 /* -------------------------------------------------------------------------- */
-/*  Normalización y lectura defensiva                                          */
+/*  Normalization and defensive reading                                       */
 /* -------------------------------------------------------------------------- */
 
 const cleanText = (value, maxLength) =>
@@ -59,7 +59,7 @@ function normalizeDebtor(raw) {
   }
 }
 
-/** Valida cualquier dato guardado. Nunca lanza: descarta lo que no tenga forma válida. */
+/** Validates any stored data. Never throws: it discards invalid entries. */
 export function sanitizeDebtors(value) {
   if (!Array.isArray(value)) return []
   return value.map(normalizeDebtor).filter(Boolean)
@@ -73,16 +73,16 @@ function readStoredDebtors() {
     if (!raw) return []
     return sanitizeDebtors(JSON.parse(raw))
   } catch (error) {
-    console.warn('[Spot Me] No se pudieron leer los datos guardados.', error)
+    console.warn('[Spot Me] Could not read the saved data.', error)
     return []
   }
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Cálculos                                                                   */
+/*  Calculations                                                              */
 /* -------------------------------------------------------------------------- */
 
-/** Saldo individual: suma de préstamos menos suma de devoluciones. */
+/** Individual balance: loans minus payments. */
 export function getDebtorBalance(debtor) {
   if (!debtor?.transactions?.length) return 0
 
@@ -95,12 +95,12 @@ export function getDebtorBalance(debtor) {
   return roundMoney(balance)
 }
 
-/** Suma de todos los saldos pendientes (los saldos a favor restan). */
+/** Sum of every pending balance (credit balances subtract from the total). */
 export function getTotalBalance(debtors) {
   return roundMoney(debtors.reduce((total, debtor) => total + getDebtorBalance(debtor), 0))
 }
 
-/** Historial de más reciente a más antiguo (por fecha y luego por creación). */
+/** History from newest to oldest (by date, then by creation time). */
 export function sortTransactions(transactions) {
   return [...transactions].sort((a, b) => {
     if (a.date !== b.date) return a.date < b.date ? 1 : -1
@@ -110,22 +110,22 @@ export function sortTransactions(transactions) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Hook principal                                                             */
+/*  Main hook                                                                 */
 /* -------------------------------------------------------------------------- */
 
 /**
- * Estado de deudores + persistencia en localStorage.
+ * Debtor state + localStorage persistence.
  *
- * Para migrar a una API REST/Firebase más adelante solo hay que sustituir:
- *   - readStoredDebtors()  -> fetch inicial
- *   - el efecto de guardado -> POST/PUT/DELETE
- * Los componentes no saben dónde se persisten los datos.
+ * To migrate to a REST API or Firebase later, only replace:
+ *   - readStoredDebtors()   -> initial remote fetch
+ *   - the save effect       -> POST/PUT/DELETE calls
+ * Components never know where the data is persisted.
  */
 export function useDebtors() {
   const [debtors, setDebtors] = useState(readStoredDebtors)
   const [storageError, setStorageError] = useState(null)
 
-  // Evita reescribir en el montaje (y así no pisar datos corruptos o de otra versión).
+  // Avoids rewriting on mount, so corrupted or older data is not overwritten.
   const lastSerializedRef = useRef(null)
   const serialized = JSON.stringify(debtors)
   if (lastSerializedRef.current === null) lastSerializedRef.current = serialized
@@ -138,14 +138,14 @@ export function useDebtors() {
       lastSerializedRef.current = serialized
       setStorageError((current) => (current ? null : current))
     } catch (error) {
-      console.error('[Spot Me] No se pudieron guardar los datos.', error)
+      console.error('[Spot Me] Could not save the data.', error)
       setStorageError(
         'No se pudo guardar en este dispositivo. Revisa el espacio disponible o el modo privado del navegador.',
       )
     }
   }, [serialized])
 
-  // Sincronización entre pestañas abiertas.
+  // Sync across open tabs.
   useEffect(() => {
     const handleStorage = (event) => {
       if (event.key !== STORAGE_KEY) return
@@ -155,7 +155,7 @@ export function useDebtors() {
         setDebtors(incoming)
         lastSerializedRef.current = event.newValue ?? '[]'
       } catch (error) {
-        console.warn('[Spot Me] Cambio externo con formato inválido.', error)
+        console.warn('[Spot Me] External change with an invalid format.', error)
       }
     }
 

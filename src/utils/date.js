@@ -4,7 +4,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 const pad = (value) => String(value).padStart(2, '0')
 
-/** Fecha de hoy en formato YYYY-MM-DD usando la zona horaria local (no UTC). */
+/** Today's date in YYYY-MM-DD using the local time zone (not UTC). */
 export function todayISO() {
   const now = new Date()
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
@@ -22,8 +22,8 @@ export function isValidISODate(value) {
 }
 
 /**
- * Convierte 'YYYY-MM-DD' a Date local.
- * Evita el clásico desfase de un día que produce `new Date('2026-01-01')` (UTC).
+ * Converts 'YYYY-MM-DD' to a local Date.
+ * Avoids the classic one-day offset produced by `new Date('2026-01-01')` (UTC).
  */
 export function parseISODate(value) {
   if (!isValidISODate(value)) return null
@@ -31,7 +31,7 @@ export function parseISODate(value) {
   return new Date(year, month - 1, day)
 }
 
-/** Ej.: "12 dic 2026" */
+/** Example: "12 dic 2026" */
 export function formatDate(value) {
   const date = parseISODate(value)
   if (!date) return 'Fecha inválida'
@@ -42,7 +42,7 @@ export function formatDate(value) {
   }).format(date)
 }
 
-/** Ej.: "Diciembre 2026", usado para agrupar el historial. */
+/** Example: "Diciembre 2026", used to group the history. */
 export function formatMonth(value) {
   const date = parseISODate(value)
   if (!date) return 'Sin fecha'
@@ -53,7 +53,7 @@ export function formatMonth(value) {
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
-/** Clave estable para agrupar por mes: YYYY-MM */
+/** Stable key used to group by month: YYYY-MM */
 export function monthKey(value) {
   return isValidISODate(value) ? value.slice(0, 7) : 'sin-fecha'
 }

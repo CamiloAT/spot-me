@@ -1,5 +1,5 @@
 /* -------------------------------------------------------------------------- */
-/*  Reset moderno y tokens de diseño                                          */
+/*  Design tokens and global reset                                            */
 /* -------------------------------------------------------------------------- */
 
 :root {
@@ -124,10 +124,6 @@ svg {
   display: block;
 }
 
-.icon {
-  flex-shrink: 0;
-}
-
 ::selection {
   background: rgba(31, 107, 80, 0.2);
 }
@@ -149,20 +145,30 @@ svg {
   border: 0;
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
+/* -------------------------------------------------------------------------- */
+/*  Base page layout                                                          */
+/* -------------------------------------------------------------------------- */
+
+.page {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: calc(22px + env(safe-area-inset-top)) 18px
+    calc(120px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding-top: calc(32px + env(safe-area-inset-top));
+    padding-left: 24px;
+    padding-right: 24px;
   }
 }
 
-@keyframes sheet-in {
-  from {
-    opacity: 0.5;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@media (max-width: 380px) {
+  .page {
+    padding-left: 14px;
+    padding-right: 14px;
   }
 }
 

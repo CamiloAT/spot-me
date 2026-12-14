@@ -1,0 +1,28 @@
+/* -------------------------------------------------------------------------- */
+/*  Global storage alert                                                      */
+/* -------------------------------------------------------------------------- */
+
+.app-alert {
+  position: fixed;
+  z-index: 80;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(92vw, 560px);
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #5a201b;
+  color: #fff1ee;
+  font-size: 12.5px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-md);
+  transform: translateX(-50%);
+}
+
+.app-alert svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--gold);
+}

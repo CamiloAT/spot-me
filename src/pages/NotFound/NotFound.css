@@ -1,0 +1,11 @@
+/* -------------------------------------------------------------------------- */
+/*  Not found view                                                            */
+/* -------------------------------------------------------------------------- */
+
+.page--not-found {
+  padding-bottom: calc(40px + env(safe-area-inset-bottom));
+}
+
+.page--not-found .empty-state {
+  margin-top: 36px;
+}

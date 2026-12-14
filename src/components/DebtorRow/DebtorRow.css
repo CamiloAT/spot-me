@@ -1,0 +1,103 @@
+/* -------------------------------------------------------------------------- */
+/*  Debtor list row                                                           */
+/* -------------------------------------------------------------------------- */
+
+.debtor-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 13px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.debtor-row:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 12px 26px -20px rgba(28, 42, 36, 0.5);
+  transform: translateY(-1px);
+}
+
+.debtor-row:active {
+  transform: scale(0.994);
+}
+
+.debtor-row__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.debtor-row__name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.debtor-row__meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.debtor-row__balance {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.debtor-row__amount {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.debtor-row__amount--pending {
+  color: var(--ink);
+}
+
+.debtor-row__amount--settled {
+  color: var(--muted);
+}
+
+.debtor-row__amount--credit {
+  color: var(--accent);
+}
+
+.debtor-row__chevron {
+  flex-shrink: 0;
+  margin-left: -4px;
+  color: #b3b6ac;
+}
+
+@media (max-width: 380px) {
+  .debtor-row {
+    gap: 10px;
+    padding: 12px 10px;
+  }
+
+  .debtor-row__chevron {
+    display: none;
+  }
+
+  .debtor-row__amount {
+    font-size: 13.5px;
+  }
+}

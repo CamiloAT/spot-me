@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { CURRENCY_SYMBOL } from '../config'
-import { isValidISODate, todayISO } from '../utils/date'
-import { roundMoney } from '../utils/format'
-import Modal from './Modal'
-import { ArrowDownLeftIcon, ArrowUpRightIcon } from './Icons'
+import Button from '../Button/Button'
+import { Form, FormActions, FormError, FormField } from '../Form/Form'
+import Modal from '../Modal/Modal'
+import { ArrowDownLeftIcon, ArrowUpRightIcon } from '../Icons/Icons'
+import { CURRENCY_SYMBOL } from '../../config'
+import { isValidISODate, todayISO } from '../../utils/date'
+import { roundMoney } from '../../utils/format'
+import './TransactionForm.css'
 
 const MAX_AMOUNT = 999_999_999_999
 
@@ -68,7 +71,7 @@ export default function TransactionForm({
       subtitle={debtorName ? `Cuenta de ${debtorName}` : undefined}
       onClose={onClose}
     >
-      <form className="form" onSubmit={handleSubmit} noValidate>
+      <Form className="transaction-form" onSubmit={handleSubmit}>
         <fieldset className="segmented">
           <legend className="field__label">Tipo de movimiento</legend>
           <div className="segmented__options">
@@ -114,10 +117,7 @@ export default function TransactionForm({
         </fieldset>
 
         <div className="form__grid">
-          <div className="field">
-            <label className="field__label" htmlFor="tx-amount">
-              Monto <span className="field__required">*</span>
-            </label>
+          <FormField id="tx-amount" label="Monto" required>
             <div className="input-affix">
               <span className="input-affix__prefix" aria-hidden="true">
                 {CURRENCY_SYMBOL}
@@ -138,12 +138,9 @@ export default function TransactionForm({
                 data-autofocus
               />
             </div>
-          </div>
+          </FormField>
 
-          <div className="field">
-            <label className="field__label" htmlFor="tx-date">
-              Fecha <span className="field__required">*</span>
-            </label>
+          <FormField id="tx-date" label="Fecha" required>
             <input
               id="tx-date"
               className="field__input"
@@ -154,21 +151,24 @@ export default function TransactionForm({
                 if (error) setError('')
               }}
             />
-          </div>
+          </FormField>
         </div>
+
         <p className="form__hint form__hint--tight">
           Puedes elegir una fecha pasada o futura.
         </p>
 
-        <div className="field">
-          <label className="field__label" htmlFor="tx-reason">
-            Motivo{' '}
-            {type === 'loan' ? (
-              <span className="field__required">*</span>
-            ) : (
-              <span className="field__optional">(opcional)</span>
-            )}
-          </label>
+        <FormField
+          id="tx-reason"
+          label="Motivo"
+          required={type === 'loan'}
+          optional={type !== 'loan'}
+          hint={
+            type === 'loan'
+              ? 'Describe para qué fue el préstamo. Te servirá para futuras aclaraciones.'
+              : 'Agrega una nota si quieres recordar cómo te pagó.'
+          }
+        >
           <textarea
             id="tx-reason"
             className="field__input field__input--textarea"
@@ -185,35 +185,23 @@ export default function TransactionForm({
             maxLength={240}
             rows={3}
           />
-          <p className="form__hint">
-            {type === 'loan'
-              ? 'Describe para qué fue el préstamo. Te servirá para futuras aclaraciones.'
-              : 'Agrega una nota si quieres recordar cómo te pagó.'}
-          </p>
-        </div>
+        </FormField>
 
-        {error ? (
-          <p className="form__error" role="alert">
-            {error}
-          </p>
-        ) : null}
+        <FormError>{error}</FormError>
 
-        <div className="form-actions">
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+        <FormActions>
+          <Button variant="ghost" onClick={onClose}>
             Cancelar
-          </button>
-          <button
-            type="submit"
-            className={`btn ${type === 'payment' ? 'btn--payment' : 'btn--primary'}`}
-          >
+          </Button>
+          <Button type="submit" variant={type === 'payment' ? 'payment' : 'primary'}>
             {isEdit
               ? 'Guardar cambios'
               : type === 'loan'
                 ? 'Guardar préstamo'
                 : 'Guardar devolución'}
-          </button>
-        </div>
-      </form>
+          </Button>
+        </FormActions>
+      </Form>
     </Modal>
   )
 }

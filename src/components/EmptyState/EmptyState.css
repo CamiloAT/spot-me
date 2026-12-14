@@ -1,0 +1,41 @@
+/* -------------------------------------------------------------------------- */
+/*  Empty states                                                              */
+/* -------------------------------------------------------------------------- */
+
+.empty-state {
+  margin-top: 16px;
+  padding: 44px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 253, 248, 0.55);
+  text-align: center;
+}
+
+.empty-state__icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.empty-state__title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.empty-state__description {
+  max-width: 350px;
+  margin: 7px auto 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.empty-state__action {
+  margin-top: 18px;
+}

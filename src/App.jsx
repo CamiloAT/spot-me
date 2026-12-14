@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import DebtorDetailView from './components/DebtorDetailView'
-import DebtorListView from './components/DebtorListView'
-import EmptyState from './components/EmptyState'
-import { AlertTriangleIcon, ArrowLeftIcon, UsersIcon } from './components/Icons'
+import AppAlert from './components/AppAlert/AppAlert'
 import { useDebtors } from './hooks/useDebtors'
+import DebtorDetail from './pages/DebtorDetail/DebtorDetail'
+import Home from './pages/Home/Home'
+import NotFound from './pages/NotFound/NotFound'
 
 const HOME_PATH = '/'
 
 function parseRoute() {
   const path = window.location.hash.replace(/^#/, '')
-  const match = path.match(/^\/deudor\/([^/]+)\/?$/)
+  // Accept the old Spanish path as an alias so previously saved links keep working.
+  const match = path.match(/^\/(?:debtor|deudor)\/([^/]+)\/?$/)
 
   if (!match) return { view: 'home' }
 
@@ -79,7 +80,7 @@ export default function App() {
 
   const openDebtor = useCallback(
     (id) => {
-      navigate(`/deudor/${encodeURIComponent(id)}`)
+      navigate(`/debtor/${encodeURIComponent(id)}`)
     },
     [navigate],
   )
@@ -94,16 +95,11 @@ export default function App() {
 
   return (
     <>
-      {storageError ? (
-        <div className="app-alert" role="alert">
-          <AlertTriangleIcon size={16} />
-          <span>{storageError}</span>
-        </div>
-      ) : null}
+      <AppAlert>{storageError}</AppAlert>
 
       {route.view === 'debtor' ? (
         selectedDebtor ? (
-          <DebtorDetailView
+          <DebtorDetail
             key={selectedDebtor.id}
             debtor={selectedDebtor}
             onBack={goHome}
@@ -114,34 +110,10 @@ export default function App() {
             onRemoveTransaction={removeTransaction}
           />
         ) : (
-          <main className="page page--not-found">
-            <header className="detail-topbar">
-              <button
-                type="button"
-                className="icon-button"
-                onClick={goHome}
-                aria-label="Volver al inicio"
-              >
-                <ArrowLeftIcon />
-              </button>
-              <span className="detail-topbar__label">Cuenta</span>
-              <span className="detail-topbar__spacer" aria-hidden="true" />
-            </header>
-
-            <EmptyState
-              icon={<UsersIcon size={26} />}
-              title="Cuenta no encontrada"
-              description="Este deudor ya no existe o el enlace no es correcto. Vuelve al inicio para revisar tu libreta."
-              action={
-                <button type="button" className="btn btn--primary" onClick={goHome}>
-                  Volver al inicio
-                </button>
-              }
-            />
-          </main>
+          <NotFound onBack={goHome} />
         )
       ) : (
-        <DebtorListView
+        <Home
           debtors={debtors}
           totalBalance={totalBalance}
           pendingCount={pendingCount}

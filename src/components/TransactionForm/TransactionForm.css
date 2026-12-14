@@ -1,0 +1,78 @@
+/* -------------------------------------------------------------------------- */
+/*  Transaction form                                                          */
+/* -------------------------------------------------------------------------- */
+
+.input-affix {
+  position: relative;
+}
+
+.input-affix__prefix {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  color: var(--muted);
+  font-size: 15px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.input-affix__input {
+  padding-left: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.segmented {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-soft);
+}
+
+.segmented__option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.segmented__option:hover {
+  color: var(--ink-soft);
+}
+
+.segmented__option.is-active {
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.segmented__option--loan.is-active {
+  color: var(--loan);
+}
+
+.segmented__option--payment.is-active {
+  color: var(--payment);
+}
+
+.segmented__option:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

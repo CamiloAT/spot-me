@@ -1,6 +1,6 @@
 import { CURRENCY_SYMBOL, LOCALE } from '../config'
 
-/** Redondea a centavos para evitar errores de coma flotante (0.1 + 0.2). */
+/** Rounds to cents to avoid floating point errors (0.1 + 0.2). */
 export function roundMoney(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100
 }
@@ -10,7 +10,7 @@ const numberFormatter = new Intl.NumberFormat(LOCALE, {
   maximumFractionDigits: 2,
 })
 
-/** Ej.: "$ 1.250.000" o "-$ 15.000" */
+/** Example: "$ 1.250.000" or "-$ 15.000" */
 export function formatMoney(value) {
   const number = Number(value)
   const safe = Number.isFinite(number) ? number : 0
@@ -18,7 +18,7 @@ export function formatMoney(value) {
   return `${safe < 0 ? '-' : ''}${CURRENCY_SYMBOL} ${absolute}`
 }
 
-/** Texto sin acentos ni mayúsculas, para búsquedas tolerantes. */
+/** Accent- and case-insensitive text, used by the search field. */
 export function normalizeText(value) {
   return String(value ?? '')
     .normalize('NFD')
@@ -39,8 +39,8 @@ export function getInitials(name) {
 }
 
 /**
- * Describe el saldo de un deudor de forma consistente en toda la app.
- * > 0: pendiente | < 0: a favor (pagó de más) | 0: saldado
+ * Describes a debtor balance consistently across the app.
+ * > 0: pending | < 0: credit (overpaid) | 0: settled
  */
 export function describeBalance(balance) {
   if (balance > 0.004) {

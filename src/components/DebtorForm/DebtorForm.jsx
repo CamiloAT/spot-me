@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import Modal from './Modal'
+import Button from '../Button/Button'
+import { Form, FormActions, FormError, FormField } from '../Form/Form'
+import Modal from '../Modal/Modal'
+import './DebtorForm.css'
 
 export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
   const isEdit = Boolean(debtor)
@@ -34,11 +37,8 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
       }
       onClose={onClose}
     >
-      <form className="form" onSubmit={handleSubmit} noValidate>
-        <div className="field">
-          <label className="field__label" htmlFor="debtor-name">
-            Nombre <span className="field__required">*</span>
-          </label>
+      <Form className="debtor-form" onSubmit={handleSubmit}>
+        <FormField id="debtor-name" label="Nombre" required>
           <input
             id="debtor-name"
             className="field__input"
@@ -54,12 +54,9 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
             aria-invalid={Boolean(error) && !name.trim()}
             data-autofocus
           />
-        </div>
+        </FormField>
 
-        <div className="field">
-          <label className="field__label" htmlFor="debtor-phone">
-            Teléfono <span className="field__optional">(opcional)</span>
-          </label>
+        <FormField id="debtor-phone" label="Teléfono" optional>
           <input
             id="debtor-phone"
             className="field__input"
@@ -71,12 +68,9 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
             maxLength={40}
             autoComplete="off"
           />
-        </div>
+        </FormField>
 
-        <div className="field">
-          <label className="field__label" htmlFor="debtor-note">
-            Nota <span className="field__optional">(opcional)</span>
-          </label>
+        <FormField id="debtor-note" label="Nota" optional>
           <textarea
             id="debtor-note"
             className="field__input field__input--textarea"
@@ -86,23 +80,19 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
             maxLength={240}
             rows={2}
           />
-        </div>
+        </FormField>
 
-        {error ? (
-          <p className="form__error" role="alert">
-            {error}
-          </p>
-        ) : null}
+        <FormError>{error}</FormError>
 
-        <div className="form-actions">
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+        <FormActions>
+          <Button variant="ghost" onClick={onClose}>
             Cancelar
-          </button>
-          <button type="submit" className="btn btn--primary">
+          </Button>
+          <Button type="submit">
             {isEdit ? 'Guardar cambios' : 'Crear deudor'}
-          </button>
-        </div>
-      </form>
+          </Button>
+        </FormActions>
+      </Form>
     </Modal>
   )
 }

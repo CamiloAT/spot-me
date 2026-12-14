@@ -1,0 +1,13 @@
+/* -------------------------------------------------------------------------- */
+/*  Confirmation dialogs                                                      */
+/* -------------------------------------------------------------------------- */
+
+.confirm__message {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.confirm__message + .form-actions {
+  margin-top: 20px;
+}

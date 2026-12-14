@@ -1,0 +1,24 @@
+/* -------------------------------------------------------------------------- */
+/*  View top bar                                                              */
+/* -------------------------------------------------------------------------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.topbar__label {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.topbar__spacer {
+  width: 42px;
+  height: 42px;
+}

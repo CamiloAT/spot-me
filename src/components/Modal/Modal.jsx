@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { XIcon } from './Icons'
+import IconButton from '../IconButton/IconButton'
+import { XIcon } from '../Icons/Icons'
+import './Modal.css'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
- * Modal accesible, tipo "bottom sheet" en móvil y ventana centrada en escritorio.
- * Bloquea el scroll del body, cierra con Escape / backdrop y atrapa el foco.
+ * Accessible modal: bottom sheet on mobile and centered window on desktop.
+ * Locks body scroll, closes with Escape or the backdrop, and traps focus.
  */
 export default function Modal({ title, subtitle, onClose, children, size = 'md' }) {
   const panelRef = useRef(null)
@@ -92,14 +94,9 @@ export default function Modal({ title, subtitle, onClose, children, size = 'md' 
             </h2>
             {subtitle ? <p className="modal__subtitle">{subtitle}</p> : null}
           </div>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={onClose}
-            aria-label="Cerrar"
-          >
+          <IconButton onClick={onClose} aria-label="Cerrar">
             <XIcon />
-          </button>
+          </IconButton>
         </div>
         <div className="modal__body">{children}</div>
       </div>

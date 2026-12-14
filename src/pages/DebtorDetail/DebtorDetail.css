@@ -1,0 +1,211 @@
+/* -------------------------------------------------------------------------- */
+/*  Debtor detail view                                                        */
+/* -------------------------------------------------------------------------- */
+
+.page--detail {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 2px 18px;
+}
+
+.profile__info {
+  min-width: 0;
+}
+
+.profile__name {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 7vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.profile__contact {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.profile__contact svg {
+  flex-shrink: 0;
+}
+
+.profile__contact--note {
+  align-items: flex-start;
+}
+
+a.profile__contact:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Balance panel                                                             */
+/* -------------------------------------------------------------------------- */
+
+.balance-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(150deg, #fffdf8, #fbf4e8);
+  box-shadow: var(--shadow-sm);
+}
+
+.balance-panel--settled {
+  border-color: #c9dfd1;
+  background: linear-gradient(150deg, #eef6f0, #e3efe7);
+}
+
+.balance-panel--credit {
+  border-color: #e8d3a6;
+  background: linear-gradient(150deg, #fbf5e7, #f5ead1);
+}
+
+.balance-panel__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.balance-panel__label {
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.balance-panel__amount {
+  margin-top: 8px;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 9vw, 42px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.balance-panel--settled .balance-panel__amount {
+  color: var(--accent-dark);
+}
+
+.balance-panel--credit .balance-panel__amount {
+  color: var(--credit);
+}
+
+.balance-panel__hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Primary actions                                                           */
+/* -------------------------------------------------------------------------- */
+
+.detail-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 26px;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  History                                                                   */
+/* -------------------------------------------------------------------------- */
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 2px 10px;
+}
+
+.section-heading__title {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section-heading__meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.history__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.history__month {
+  margin: 0 2px 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.history .empty-state {
+  margin-top: 0;
+  padding: 30px 16px;
+}
+
+.tx-list {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Footer                                                                    */
+/* -------------------------------------------------------------------------- */
+
+.detail-footer {
+  display: flex;
+  justify-content: center;
+  padding: 30px 0 8px;
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.link-button--danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@media (max-width: 380px) {
+  .detail-actions .btn {
+    gap: 6px;
+    font-size: 13px;
+  }
+}

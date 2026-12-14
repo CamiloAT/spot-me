@@ -1,0 +1,62 @@
+/* -------------------------------------------------------------------------- */
+/*  Debtor avatars                                                            */
+/* -------------------------------------------------------------------------- */
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.avatar--md {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+
+.avatar--lg {
+  width: 62px;
+  height: 62px;
+  border-radius: 20px;
+  font-size: 23px;
+}
+
+.avatar--tone-1 {
+  background: #dfe9dc;
+  color: #3f5b46;
+}
+
+.avatar--tone-2 {
+  background: #f3dfd5;
+  color: #87503a;
+}
+
+.avatar--tone-3 {
+  background: #f4e7c8;
+  color: #7b5a1e;
+}
+
+.avatar--tone-4 {
+  background: #dce7ec;
+  color: #33596a;
+}
+
+.avatar--tone-5 {
+  background: #e8dfe9;
+  color: #5f4766;
+}
+
+@media (max-width: 380px) {
+  .avatar--md {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    font-size: 15px;
+  }
+}

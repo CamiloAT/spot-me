@@ -1,6 +1,7 @@
-import { getInitials } from '../utils/format'
+import { getInitials } from '../../utils/format'
+import './Avatar.css'
 
-function toneFor(name) {
+function getTone(name) {
   const value = String(name ?? '').trim()
   let hash = 0
   for (let index = 0; index < value.length; index += 1) {
@@ -12,7 +13,7 @@ function toneFor(name) {
 export default function Avatar({ name, size = 'md' }) {
   return (
     <span
-      className={`avatar avatar--${size} avatar--tone-${toneFor(name)}`}
+      className={`avatar avatar--${size} avatar--tone-${getTone(name)}`}
       aria-hidden="true"
     >
       {getInitials(name)}

@@ -1,4 +1,4 @@
-/** Genera IDs únicos con fallback para navegadores antiguos o contextos no seguros. */
+/** Generates unique IDs with a fallback for older browsers or non-secure contexts. */
 export function createId() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()

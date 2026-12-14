@@ -1,3 +1,5 @@
+import './Icons.css'
+
 const Svg = ({ size = 20, children, className = '', ...props }) => (
   <svg
     className={`icon ${className}`.trim()}

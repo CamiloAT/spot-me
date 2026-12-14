@@ -1,4 +1,7 @@
-import Modal from './Modal'
+import Button from '../Button/Button'
+import { FormActions } from '../Form/Form'
+import Modal from '../Modal/Modal'
+import './ConfirmDialog.css'
 
 export default function ConfirmDialog({
   title,
@@ -17,23 +20,17 @@ export default function ConfirmDialog({
   return (
     <Modal title={title} onClose={onClose} size="sm">
       <p className="confirm__message">{message}</p>
-      <div className="form-actions">
-        <button
-          type="button"
-          className="btn btn--ghost"
-          onClick={onClose}
-          data-autofocus
-        >
+      <FormActions>
+        <Button variant="ghost" onClick={onClose} data-autofocus>
           {cancelLabel}
-        </button>
-        <button
-          type="button"
-          className={`btn ${tone === 'danger' ? 'btn--danger' : 'btn--primary'}`}
+        </Button>
+        <Button
+          variant={tone === 'danger' ? 'danger' : 'primary'}
           onClick={handleConfirm}
         >
           {confirmLabel}
-        </button>
-      </div>
+        </Button>
+      </FormActions>
     </Modal>
   )
 }

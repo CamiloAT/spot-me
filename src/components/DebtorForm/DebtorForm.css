@@ -1,0 +1,8 @@
+/* -------------------------------------------------------------------------- */
+/*  Debtor form                                                               */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * DebtorForm reuses the shared <Form>, <FormField>, <FormActions> and <Button>
+ * primitives. Add debtor-specific overrides in this file as the form grows.
+ */

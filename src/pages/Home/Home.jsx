@@ -1,22 +1,22 @@
 import { useMemo, useState } from 'react'
-import { APP_NAME, APP_TAGLINE } from '../config'
-import { getDebtorBalance } from '../hooks/useDebtors'
-import { describeBalance, formatMoney, normalizeText } from '../utils/format'
-import Avatar from './Avatar'
-import DebtorForm from './DebtorForm'
-import EmptyState from './EmptyState'
-import InstallPrompt from './InstallPrompt'
+import Button from '../../components/Button/Button'
+import DebtorForm from '../../components/DebtorForm/DebtorForm'
+import DebtorRow from '../../components/DebtorRow/DebtorRow'
+import EmptyState from '../../components/EmptyState/EmptyState'
+import InstallPrompt from '../../components/InstallPrompt/InstallPrompt'
 import {
-  CheckIcon,
-  ChevronRightIcon,
   LockIcon,
+  LogoMark,
   PlusIcon,
   SearchIcon,
   UserPlusIcon,
   WalletIcon,
   XIcon,
-  LogoMark,
-} from './Icons'
+} from '../../components/Icons/Icons'
+import { APP_NAME, APP_TAGLINE } from '../../config'
+import { getDebtorBalance } from '../../hooks/useDebtors'
+import { formatMoney, normalizeText } from '../../utils/format'
+import './Home.css'
 
 const FILTERS = [
   { id: 'all', label: 'Todos' },
@@ -24,7 +24,7 @@ const FILTERS = [
   { id: 'settled', label: 'Saldados' },
 ]
 
-export default function DebtorListView({
+export default function Home({
   debtors,
   totalBalance,
   pendingCount,
@@ -95,7 +95,7 @@ export default function DebtorListView({
     credit: creditCount,
   }
 
-  // "Saldados" incluye saldos en cero; "A favor" se separa solo si existe.
+  // "Saldados" includes zero balances; "A favor" is listed separately when present.
   const filteredDebtors =
     filter === 'credit'
       ? visibleDebtors.filter((debtor) => debtor.balance < -0.004)
@@ -213,14 +213,10 @@ export default function DebtorListView({
           title="Tu libreta está vacía"
           description="Agrega a la primera persona a la que le prestaste dinero y registra cada movimiento desde ahí."
           action={
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={() => setShowForm(true)}
-            >
+            <Button onClick={() => setShowForm(true)}>
               <UserPlusIcon size={18} />
               Agregar primer deudor
-            </button>
+            </Button>
           }
         />
       ) : filteredDebtors.length === 0 ? (
@@ -229,52 +225,21 @@ export default function DebtorListView({
           title="Sin resultados"
           description="No encontramos deudores con esos filtros. Prueba con otro nombre o límpialos."
           action={
-            <button type="button" className="btn btn--ghost" onClick={clearFilters}>
+            <Button variant="ghost" onClick={clearFilters}>
               Limpiar filtros
-            </button>
+            </Button>
           }
         />
       ) : (
         <ul className="debtor-list">
-          {filteredDebtors.map((debtor) => {
-            const info = describeBalance(debtor.balance)
-            const movements = debtor.transactions.length
-            const meta =
-              debtor.note ||
-              debtor.phone ||
-              (movements
-                ? `${movements} movimiento${movements === 1 ? '' : 's'}`
-                : 'Sin movimientos todavía')
-
-            return (
-              <li key={debtor.id}>
-                <button
-                  type="button"
-                  className="debtor-row"
-                  onClick={() => onOpenDebtor(debtor.id)}
-                  aria-label={`Abrir cuenta de ${debtor.name}. ${info.label}: ${formatMoney(
-                    debtor.balance,
-                  )}`}
-                >
-                  <Avatar name={debtor.name} />
-                  <span className="debtor-row__content">
-                    <span className="debtor-row__name">{debtor.name}</span>
-                    <span className="debtor-row__meta">{meta}</span>
-                  </span>
-                  <span className="debtor-row__balance">
-                    <span className={`debtor-row__amount debtor-row__amount--${info.tone}`}>
-                      {formatMoney(debtor.balance)}
-                    </span>
-                    <span className={`badge badge--${info.tone}`}>
-                      {info.tone === 'settled' ? <CheckIcon size={12} /> : null}
-                      {info.label}
-                    </span>
-                  </span>
-                  <ChevronRightIcon size={17} className="debtor-row__chevron" />
-                </button>
-              </li>
-            )
-          })}
+          {filteredDebtors.map((debtor) => (
+            <DebtorRow
+              key={debtor.id}
+              debtor={debtor}
+              balance={debtor.balance}
+              onOpen={onOpenDebtor}
+            />
+          ))}
         </ul>
       )}
 
