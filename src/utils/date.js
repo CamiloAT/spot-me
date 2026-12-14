@@ -55,5 +55,5 @@ export function formatMonth(value) {
 
 /** Stable key used to group by month: YYYY-MM */
 export function monthKey(value) {
-  return isValidISODate(value) ? value.slice(0, 7) : 'sin-fecha'
+  return isValidISODate(value) ? value.slice(0, 7) : 'no-date'
 }

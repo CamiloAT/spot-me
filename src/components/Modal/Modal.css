@@ -61,11 +61,11 @@
 }
 
 .modal__title {
-  font-family: var(--font-serif);
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
 }
 
 .modal__subtitle {

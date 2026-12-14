@@ -20,6 +20,7 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - **Persistencia local** con `localStorage`, sincronización entre pestañas y validación de datos guardados.
 - **PWA instalable** con manifest, iconos, service worker, precache y aviso de instalación.
 - **Diseño de libreta limpia**: mobile-first, CSS puro, sin librerías de UI.
+- **Tipografía local**: Bebas Neue para títulos y Nunito para texto e interfaz; se incluyen en el bundle y funcionan offline.
 - **Accesibilidad**: modales con foco atrapado, cierre con `Escape`, etiquetas, `aria-live` en errores y foco visible.
 
 ## Stack
@@ -28,7 +29,8 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - CSS puro con variables de diseño
 - `vite-plugin-pwa` (Workbox)
 - `localStorage` encapsulado en el hook `useDebtors`
-- Sin router ni librerías de UI externas: rutas por hash (`#/` y `#/deudor/:id`) compatibles con cualquier hosting estático
+- `@fontsource/bebas-neue` y `@fontsource/nunito` para tipografía local
+- Sin router ni librerías de UI externas: rutas por hash (`#/` y `#/debtor/:id`, con alias `#/deudor/:id`) compatibles con cualquier hosting estático
 
 ## Requisitos
 
@@ -71,6 +73,15 @@ Para probar el modo offline, activa **Network → Offline** en DevTools y recarg
 | `npm run build`   | Build de producción + generación de la PWA       |
 | `npm run preview` | Sirve el build de producción para probar la PWA  |
 
+## Organización del código
+
+- Cada vista vive en `src/pages/<View>/` con su propio `.jsx` y `.css`.
+- Cada componente reutilizable vive en `src/components/<Component>/` con su propio `.jsx` y `.css`.
+- `src/components/Form/` concentra las primitivas compartidas de formularios (`Form`, `FormField`, `FormActions` y `FormError`).
+- `src/components/Button/` e `src/components/IconButton/` centralizan los botones y sus variantes.
+- Las imágenes y recursos que importa React van en `src/assets/`. Los archivos que necesitan una URL pública (favicon, iconos PWA) permanecen en `public/`.
+- El código, los nombres de archivos, variables y comentarios están en inglés. Los textos visibles para el usuario están en español.
+
 ## Estructura del proyecto
 
 ```text
@@ -82,32 +93,50 @@ spot-me/
 │     ├─ icon-512.png
 │     ├─ icon-maskable-512.png
 │     └─ apple-touch-icon.png
-├─ docs/                      # Capturas para la documentación
+├─ docs/                         # Capturas para la documentación
 ├─ src/
+│  ├─ assets/                    # Imágenes y recursos importados por React
 │  ├─ components/
-│  │  ├─ Avatar.jsx
-│  │  ├─ ConfirmDialog.jsx
-│  │  ├─ DebtorDetailView.jsx  # Vista de detalle + historial
-│  │  ├─ DebtorForm.jsx        # Crear / editar deudor
-│  │  ├─ DebtorListView.jsx    # Dashboard, resumen, búsqueda y filtros
-│  │  ├─ EmptyState.jsx
-│  │  ├─ Icons.jsx             # Iconos SVG inline
-│  │  ├─ InstallPrompt.jsx     # Aviso de instalación PWA
-│  │  ├─ Modal.jsx             # Modal accesible (bottom sheet en móvil)
-│  │  └─ TransactionForm.jsx   # Crear / editar movimiento
+│  │  ├─ AppAlert/
+│  │  │  ├─ AppAlert.jsx
+│  │  │  └─ AppAlert.css
+│  │  ├─ Avatar/
+│  │  ├─ Badge/
+│  │  ├─ Button/
+│  │  ├─ ConfirmDialog/
+│  │  ├─ DebtorForm/
+│  │  ├─ DebtorRow/
+│  │  ├─ EmptyState/
+│  │  ├─ Form/                   # Form, FormField, FormActions y FormError
+│  │  ├─ IconButton/
+│  │  ├─ Icons/                  # Iconos SVG inline
+│  │  ├─ InstallPrompt/
+│  │  ├─ Modal/                  # Modal accesible (bottom sheet en móvil)
+│  │  ├─ TopBar/
+│  │  ├─ TransactionForm/
+│  │  └─ TransactionItem/
 │  ├─ hooks/
-│  │  └─ useDebtors.js         # Estado + persistencia + cálculos
+│  │  └─ useDebtors.js           # Estado + persistencia + cálculos
+│  ├─ pages/
+│  │  ├─ DebtorDetail/           # Detalle del deudor + historial
+│  │  │  ├─ DebtorDetail.jsx
+│  │  │  └─ DebtorDetail.css
+│  │  ├─ Home/                   # Dashboard, resumen, búsqueda y filtros
+│  │  │  ├─ Home.jsx
+│  │  │  └─ Home.css
+│  │  └─ NotFound/
+│  │     ├─ NotFound.jsx
+│  │     └─ NotFound.css
 │  ├─ styles/
-│  │  ├─ base.css              # Reset, tokens y tipografía
-│  │  ├─ components.css        # Componentes y responsive
+│  │  ├─ global.css              # Reset, tokens, tipografía y layout base
 │  │  └─ index.css
 │  ├─ utils/
-│  │  ├─ date.js               # Fechas locales YYYY-MM-DD sin desfases
-│  │  ├─ format.js             # Moneda, iniciales, búsqueda, saldos
-│  │  └─ id.js                 # UUID con fallback
-│  ├─ App.jsx                  # Rutas por hash y composición de vistas
-│  ├─ config.js                # Nombre, moneda, locale y clave de storage
-│  └─ main.jsx
+│  │  ├─ date.js                 # Fechas locales YYYY-MM-DD sin desfases
+│  │  ├─ format.js               # Moneda, iniciales, búsqueda, saldos
+│  │  └─ id.js                   # UUID con fallback
+│  ├─ App.jsx                    # Rutas por hash y composición de vistas
+│  ├─ config.js                  # Nombre, moneda, locale y clave de storage
+│  └─ main.jsx                   # Entrada, fuentes y registro del service worker
 ├─ index.html
 ├─ vite.config.js
 ├─ package.json
@@ -199,7 +228,7 @@ export const LOCALE = 'es-CO'
 - Cambia `CURRENCY_SYMBOL` y `LOCALE` si usas otra moneda o formato numérico.
 - Para renombrar la app en la PWA, actualiza también `name` y `short_name` en `vite.config.js` y los textos de `index.html`.
 
-Los colores y radios están definidos como variables CSS en `src/styles/base.css`.
+Los colores, radios y tipografías están definidos como variables CSS en `src/styles/global.css`. Usa `--font-display` para títulos (Bebas Neue) y `--font-body` para el resto (Nunito).
 
 Si publicas en un subdirectorio (por ejemplo GitHub Pages), ajusta `base` en `vite.config.js` y `start_url`/`scope` del manifest.
 
@@ -209,12 +238,13 @@ Configurada en `vite.config.js` con `vite-plugin-pwa`:
 
 - `registerType: 'autoUpdate'` y registro explícito en `src/main.jsx`.
 - Manifest generado en el build como `manifest.webmanifest` (nombre, tema, iconos normales y maskable).
-- Precaché de HTML, JS, CSS, SVG y PNG.
+- Precaché de HTML, JS, CSS, SVG, PNG, WOFF y WOFF2 (incluye las fuentes locales).
 - `navigateFallback: 'index.html'` para recargas directas.
 - Icono maskable con zona segura y `apple-touch-icon` para iOS.
 
 ## Verificado
 
+- Build de producción correcto tras la reorganización (`npm run build`).
 - Flujo completo de alta de deudor, préstamos, devoluciones, edición y eliminación.
 - Cálculo de saldos y total general.
 - Validaciones de formulario (monto, fecha, motivo obligatorio en préstamos).
