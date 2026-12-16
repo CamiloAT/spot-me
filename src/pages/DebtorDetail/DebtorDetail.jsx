@@ -100,13 +100,22 @@ export default function DebtorDetail({
   return (
     <main className="page page--detail">
       <TopBar label="Cuenta" onBack={onBack}>
-        <IconButton
-          tone="edit"
-          onClick={() => setEditingDebtor(true)}
-          aria-label="Editar datos del deudor"
-        >
-          <PencilIcon />
-        </IconButton>
+        <div className="topbar__actions">
+          <IconButton
+            tone="edit"
+            onClick={() => setEditingDebtor(true)}
+            aria-label="Editar datos del deudor"
+          >
+            <PencilIcon />
+          </IconButton>
+          <IconButton
+            danger
+            onClick={() => setConfirm({ kind: 'debtor' })}
+            aria-label="Eliminar deudor"
+          >
+            <TrashIcon />
+          </IconButton>
+        </div>
       </TopBar>
 
       <div className="detail-layout">
@@ -210,17 +219,6 @@ export default function DebtorDetail({
             </div>
           )}
         </section>
-
-        <footer className="detail-footer">
-          <button
-            type="button"
-            className="link-button link-button--danger"
-            onClick={() => setConfirm({ kind: 'debtor' })}
-          >
-            <TrashIcon size={15} />
-            Eliminar deudor
-          </button>
-        </footer>
       </div>
 
       {transactionModal ? (
