@@ -37,6 +37,7 @@ export default function TransactionItem({ transaction, onEdit, onDelete }) {
         <div className="tx__actions">
           <IconButton
             size="sm"
+            tone="edit"
             onClick={() => onEdit(transaction)}
             aria-label={`Editar ${label} del ${formatDate(transaction.date)}`}
             title="Editar movimiento"

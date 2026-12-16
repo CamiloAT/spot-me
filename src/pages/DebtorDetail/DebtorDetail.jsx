@@ -101,6 +101,7 @@ export default function DebtorDetail({
     <main className="page page--detail">
       <TopBar label="Cuenta" onBack={onBack}>
         <IconButton
+          tone="edit"
           onClick={() => setEditingDebtor(true)}
           aria-label="Editar datos del deudor"
         >

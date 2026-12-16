@@ -3,37 +3,67 @@
 /* -------------------------------------------------------------------------- */
 
 .icon-button {
+  --icon-fill: #e9ece8;
+  --icon-hover-ink: #4a574f;
+
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 42px;
   height: 42px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--card);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: var(--ink-soft);
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: color 0.18s ease;
 }
 
-.icon-button:hover {
-  border-color: var(--line-strong);
-  background: var(--card-muted);
-  color: var(--ink);
+.icon-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 50%;
+  background: var(--icon-fill);
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 0.18s ease;
+}
+
+.icon-button svg {
+  position: relative;
+  z-index: 1;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible {
+  color: var(--icon-hover-ink);
+}
+
+.icon-button:hover::before,
+.icon-button:focus-visible::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.icon-button--edit {
+  --icon-fill: #e4edf5;
+  --icon-hover-ink: #5f88a4;
+}
+
+.icon-button--danger {
+  --icon-fill: #f9e5e2;
+  --icon-hover-ink: #a85048;
 }
 
 .icon-button--sm {
   width: 32px;
   height: 32px;
-  border-color: transparent;
-  border-radius: 10px;
-  background: transparent;
   color: var(--muted);
-}
-
-.icon-button--danger:hover {
-  background: var(--danger-soft);
-  color: var(--danger);
 }
 
 @media (max-width: 380px) {
