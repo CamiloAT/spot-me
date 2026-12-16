@@ -121,7 +121,7 @@ export default function Home({
         : 'Todo saldado'
 
   return (
-    <main className="page">
+    <main className="page page--home">
       <header className="app-header">
         <div className="brand">
           <LogoMark size={44} />
@@ -130,118 +130,126 @@ export default function Home({
             <p className="brand__tagline">{APP_TAGLINE}</p>
           </div>
         </div>
+        <Button className="app-header__action" onClick={() => setShowForm(true)}>
+          <PlusIcon size={18} />
+          Agregar deudor
+        </Button>
       </header>
 
-      <section className="total-card" aria-label={totalLabel}>
-        <span className="total-card__ring total-card__ring--one" aria-hidden="true" />
-        <span className="total-card__ring total-card__ring--two" aria-hidden="true" />
-        <div className="total-card__top">
-          <p className="total-card__label">{totalLabel}</p>
+      <aside className="home-sidebar">
+        <section className="total-card" aria-label={totalLabel}>
+          <span className="total-card__ring total-card__ring--one" aria-hidden="true" />
+          <span className="total-card__ring total-card__ring--two" aria-hidden="true" />
+          <div className="total-card__top">
+            <p className="total-card__label">{totalLabel}</p>
+            {hasDebtors ? (
+              <span className="total-card__badge">
+                {pendingCount} pendiente{pendingCount === 1 ? '' : 's'}
+              </span>
+            ) : null}
+          </div>
+          <p className="total-card__amount">{formatMoney(totalBalance)}</p>
+          <p className="total-card__hint">
+            {hasDebtors
+              ? `${debtors.length} deudor${debtors.length === 1 ? '' : 'es'} en tu libreta${
+                  settledCount ? ` · ${settledCount} al día` : ''
+                }${creditCount ? ` · ${creditCount} a favor` : ''}`
+              : 'Agrega a tu primer deudor y empieza a llevar la cuenta.'}
+          </p>
+        </section>
+
+        <InstallPrompt />
+      </aside>
+
+      <section className="home-main">
+        <div className="money-header">
+          <h1 className="money-header__title">Deudores</h1>
           {hasDebtors ? (
-            <span className="total-card__badge">
-              {pendingCount} pendiente{pendingCount === 1 ? '' : 's'}
+            <span className="money-header__count">
+              {debtors.length} {debtors.length === 1 ? 'cuenta' : 'cuentas'}
             </span>
           ) : null}
         </div>
-        <p className="total-card__amount">{formatMoney(totalBalance)}</p>
-        <p className="total-card__hint">
-          {hasDebtors
-            ? `${debtors.length} deudor${debtors.length === 1 ? '' : 'es'} en tu libreta${
-                settledCount ? ` · ${settledCount} al día` : ''
-              }${creditCount ? ` · ${creditCount} a favor` : ''}`
-            : 'Agrega a tu primer deudor y empieza a llevar la cuenta.'}
-        </p>
-      </section>
 
-      <InstallPrompt />
-
-      <div className="money-header">
-        <h1 className="money-header__title">Deudores</h1>
         {hasDebtors ? (
-          <span className="money-header__count">
-            {debtors.length} {debtors.length === 1 ? 'cuenta' : 'cuentas'}
-          </span>
+          <div className="home-toolbar">
+            <div className="search">
+              <SearchIcon size={18} className="search__icon" />
+              <input
+                type="text"
+                className="search__input"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Buscar por nombre…"
+                aria-label="Buscar deudor por nombre"
+                inputMode="search"
+                autoComplete="off"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className="search__clear"
+                  onClick={() => setQuery('')}
+                  aria-label="Limpiar búsqueda"
+                >
+                  <XIcon size={15} />
+                </button>
+              ) : null}
+            </div>
+
+            <div className="filters" role="group" aria-label="Filtrar deudores">
+              {filters.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`chip ${filter === item.id ? 'chip--active' : ''}`}
+                  onClick={() => setFilter(item.id)}
+                  aria-pressed={filter === item.id}
+                >
+                  {item.label}
+                  <span className="chip__count">{counts[item.id]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         ) : null}
-      </div>
 
-      {hasDebtors ? (
-        <>
-          <div className="search">
-            <SearchIcon size={18} className="search__icon" />
-            <input
-              type="text"
-              className="search__input"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar por nombre…"
-              aria-label="Buscar deudor por nombre"
-              inputMode="search"
-              autoComplete="off"
-            />
-            {query ? (
-              <button
-                type="button"
-                className="search__clear"
-                onClick={() => setQuery('')}
-                aria-label="Limpiar búsqueda"
-              >
-                <XIcon size={15} />
-              </button>
-            ) : null}
-          </div>
-
-          <div className="filters" role="group" aria-label="Filtrar deudores">
-            {filters.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`chip ${filter === item.id ? 'chip--active' : ''}`}
-                onClick={() => setFilter(item.id)}
-                aria-pressed={filter === item.id}
-              >
-                {item.label}
-                <span className="chip__count">{counts[item.id]}</span>
-              </button>
+        {!hasDebtors ? (
+          <EmptyState
+            icon={<WalletIcon size={26} />}
+            title="Tu libreta está vacía"
+            description="Agrega a la primera persona a la que le prestaste dinero y registra cada movimiento desde ahí."
+            action={
+              <Button onClick={() => setShowForm(true)}>
+                <UserPlusIcon size={18} />
+                Agregar primer deudor
+              </Button>
+            }
+          />
+        ) : filteredDebtors.length === 0 ? (
+          <EmptyState
+            icon={<SearchIcon size={26} />}
+            title="Sin resultados"
+            description="No encontramos deudores con esos filtros. Prueba con otro nombre o límpialos."
+            action={
+              <Button variant="ghost" onClick={clearFilters}>
+                Limpiar filtros
+              </Button>
+            }
+          />
+        ) : (
+          <ul className="debtor-list">
+            {filteredDebtors.map((debtor) => (
+              <DebtorRow
+                key={debtor.id}
+                debtor={debtor}
+                balance={debtor.balance}
+                onOpen={onOpenDebtor}
+              />
             ))}
-          </div>
-        </>
-      ) : null}
-
-      {!hasDebtors ? (
-        <EmptyState
-          icon={<WalletIcon size={26} />}
-          title="Tu libreta está vacía"
-          description="Agrega a la primera persona a la que le prestaste dinero y registra cada movimiento desde ahí."
-          action={
-            <Button onClick={() => setShowForm(true)}>
-              <UserPlusIcon size={18} />
-              Agregar primer deudor
-            </Button>
-          }
-        />
-      ) : filteredDebtors.length === 0 ? (
-        <EmptyState
-          icon={<SearchIcon size={26} />}
-          title="Sin resultados"
-          description="No encontramos deudores con esos filtros. Prueba con otro nombre o límpialos."
-          action={
-            <Button variant="ghost" onClick={clearFilters}>
-              Limpiar filtros
-            </Button>
-          }
-        />
-      ) : (
-        <ul className="debtor-list">
-          {filteredDebtors.map((debtor) => (
-            <DebtorRow
-              key={debtor.id}
-              debtor={debtor}
-              balance={debtor.balance}
-              onOpen={onOpenDebtor}
-            />
-          ))}
-        </ul>
-      )}
+          </ul>
+        )}
+      </section>
 
       {hasDebtors ? (
         <button type="button" className="fab" onClick={() => setShowForm(true)}>

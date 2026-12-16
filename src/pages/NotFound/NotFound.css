@@ -9,3 +9,10 @@
 .page--not-found .empty-state {
   margin-top: 36px;
 }
+
+@media (min-width: 960px) {
+  .page--not-found .empty-state {
+    margin-top: 64px;
+    padding: 56px 24px;
+  }
+}

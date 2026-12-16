@@ -172,6 +172,21 @@ svg {
   }
 }
 
+@media (min-width: 960px) {
+  :root {
+    --page-width: 900px;
+  }
+
+  .page {
+    padding: calc(40px + env(safe-area-inset-top)) 32px 56px;
+  }
+
+  .page.page--home,
+  .page.page--detail {
+    padding-bottom: 56px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

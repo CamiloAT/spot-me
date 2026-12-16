@@ -210,3 +210,57 @@ a.profile__contact:hover {
     font-size: 13px;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/*  Desktop layout                                                            */
+/* -------------------------------------------------------------------------- */
+
+@media (min-width: 960px) {
+  .profile {
+    gap: 16px;
+    margin: 8px 2px 22px;
+  }
+
+  .profile__name {
+    font-size: 40px;
+  }
+
+  .profile__contact {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .balance-panel {
+    padding: 26px;
+  }
+
+  .balance-panel__amount {
+    font-size: 52px;
+  }
+
+  .balance-panel__hint {
+    font-size: 13px;
+  }
+
+  .detail-actions {
+    gap: 12px;
+    margin: 16px 0 32px;
+  }
+
+  .section-heading {
+    margin: 0 2px 12px;
+  }
+
+  .section-heading__title {
+    font-size: 28px;
+  }
+
+  .history__groups {
+    gap: 24px;
+  }
+
+  .history__month {
+    margin: 0 2px 8px;
+    font-size: 11px;
+  }
+}

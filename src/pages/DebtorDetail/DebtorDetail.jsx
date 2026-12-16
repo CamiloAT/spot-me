@@ -108,115 +108,119 @@ export default function DebtorDetail({
         </IconButton>
       </TopBar>
 
-      <section className="profile">
-        <Avatar name={debtor.name} size="lg" />
-        <div className="profile__info">
-          <h1 className="profile__name">{debtor.name}</h1>
-          {debtor.phone ? (
-            <a className="profile__contact" href={phoneHref}>
-              <PhoneIcon size={14} />
-              <span>{debtor.phone}</span>
-            </a>
-          ) : null}
-          {debtor.note ? (
-            <p className="profile__contact profile__contact--note">
-              <NoteIcon size={14} />
-              <span>{debtor.note}</span>
-            </p>
-          ) : null}
-        </div>
-      </section>
+      <div className="detail-layout">
+        <aside className="detail-sidebar">
+          <section className="profile">
+            <Avatar name={debtor.name} size="lg" />
+            <div className="profile__info">
+              <h1 className="profile__name">{debtor.name}</h1>
+              {debtor.phone ? (
+                <a className="profile__contact" href={phoneHref}>
+                  <PhoneIcon size={14} />
+                  <span>{debtor.phone}</span>
+                </a>
+              ) : null}
+              {debtor.note ? (
+                <p className="profile__contact profile__contact--note">
+                  <NoteIcon size={14} />
+                  <span>{debtor.note}</span>
+                </p>
+              ) : null}
+            </div>
+          </section>
 
-      <section className={`balance-panel balance-panel--${info.tone}`}>
-        <div className="balance-panel__top">
-          <span className="balance-panel__label">
-            {info.tone === 'pending'
-              ? 'Saldo pendiente'
-              : info.tone === 'credit'
-                ? 'Saldo a favor'
-                : 'Cuenta saldada'}
-          </span>
-          <Badge
-            tone={info.tone}
-            icon={info.tone === 'settled' ? <CheckIcon size={12} /> : null}
-          >
-            {info.label}
-          </Badge>
-        </div>
-        <p className="balance-panel__amount">{formatMoney(balance)}</p>
-        <p className="balance-panel__hint">{balanceHint}</p>
-      </section>
+          <section className={`balance-panel balance-panel--${info.tone}`}>
+            <div className="balance-panel__top">
+              <span className="balance-panel__label">
+                {info.tone === 'pending'
+                  ? 'Saldo pendiente'
+                  : info.tone === 'credit'
+                    ? 'Saldo a favor'
+                    : 'Cuenta saldada'}
+              </span>
+              <Badge
+                tone={info.tone}
+                icon={info.tone === 'settled' ? <CheckIcon size={12} /> : null}
+              >
+                {info.label}
+              </Badge>
+            </div>
+            <p className="balance-panel__amount">{formatMoney(balance)}</p>
+            <p className="balance-panel__hint">{balanceHint}</p>
+          </section>
 
-      <div className="detail-actions">
-        <Button
-          variant="primary"
-          size="action"
-          onClick={() => setTransactionModal({ initialType: 'loan' })}
-          aria-label="Registrar préstamo"
-        >
-          <ArrowUpRightIcon size={18} />
-          Préstamo
-        </Button>
-        <Button
-          variant="payment"
-          size="action"
-          onClick={() => setTransactionModal({ initialType: 'payment' })}
-          aria-label="Registrar devolución"
-        >
-          <ArrowDownLeftIcon size={18} />
-          Devolución
-        </Button>
-      </div>
-
-      <section className="history" aria-labelledby="history-title">
-        <div className="section-heading">
-          <h2 className="section-heading__title" id="history-title">
-            Historial
-          </h2>
-          <span className="section-heading__meta">
-            {movementCount} movimiento{movementCount === 1 ? '' : 's'}
-          </span>
-        </div>
-
-        {movementCount === 0 ? (
-          <EmptyState
-            icon={<NoteIcon size={24} />}
-            title="Sin movimientos todavía"
-            description="Cuando registres un préstamo o una devolución, aparecerá aquí en orden cronológico."
-          />
-        ) : (
-          <div className="history__groups">
-            {groups.map((group) => (
-              <div className="history__group" key={group.key}>
-                <h3 className="history__month">{group.label}</h3>
-                <ul className="tx-list">
-                  {group.items.map((transaction) => (
-                    <TransactionItem
-                      key={transaction.id}
-                      transaction={transaction}
-                      onEdit={(item) =>
-                        setTransactionModal({ transaction: item, initialType: item.type })
-                      }
-                      onDelete={(item) => setConfirm({ kind: 'transaction', transaction: item })}
-                    />
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="detail-actions">
+            <Button
+              variant="primary"
+              size="action"
+              onClick={() => setTransactionModal({ initialType: 'loan' })}
+              aria-label="Registrar préstamo"
+            >
+              <ArrowUpRightIcon size={18} />
+              Préstamo
+            </Button>
+            <Button
+              variant="payment"
+              size="action"
+              onClick={() => setTransactionModal({ initialType: 'payment' })}
+              aria-label="Registrar devolución"
+            >
+              <ArrowDownLeftIcon size={18} />
+              Devolución
+            </Button>
           </div>
-        )}
-      </section>
+        </aside>
 
-      <footer className="detail-footer">
-        <button
-          type="button"
-          className="link-button link-button--danger"
-          onClick={() => setConfirm({ kind: 'debtor' })}
-        >
-          <TrashIcon size={15} />
-          Eliminar deudor
-        </button>
-      </footer>
+        <section className="history" aria-labelledby="history-title">
+          <div className="section-heading">
+            <h2 className="section-heading__title" id="history-title">
+              Historial
+            </h2>
+            <span className="section-heading__meta">
+              {movementCount} movimiento{movementCount === 1 ? '' : 's'}
+            </span>
+          </div>
+
+          {movementCount === 0 ? (
+            <EmptyState
+              icon={<NoteIcon size={24} />}
+              title="Sin movimientos todavía"
+              description="Cuando registres un préstamo o una devolución, aparecerá aquí en orden cronológico."
+            />
+          ) : (
+            <div className="history__groups">
+              {groups.map((group) => (
+                <div className="history__group" key={group.key}>
+                  <h3 className="history__month">{group.label}</h3>
+                  <ul className="tx-list">
+                    {group.items.map((transaction) => (
+                      <TransactionItem
+                        key={transaction.id}
+                        transaction={transaction}
+                        onEdit={(item) =>
+                          setTransactionModal({ transaction: item, initialType: item.type })
+                        }
+                        onDelete={(item) => setConfirm({ kind: 'transaction', transaction: item })}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <footer className="detail-footer">
+          <button
+            type="button"
+            className="link-button link-button--danger"
+            onClick={() => setConfirm({ kind: 'debtor' })}
+          >
+            <TrashIcon size={15} />
+            Eliminar deudor
+          </button>
+        </footer>
+      </div>
 
       {transactionModal ? (
         <TransactionForm

@@ -22,3 +22,9 @@
   width: 42px;
   height: 42px;
 }
+
+@media (min-width: 960px) {
+  .topbar {
+    margin-bottom: 26px;
+  }
+}

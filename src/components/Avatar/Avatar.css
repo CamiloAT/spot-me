@@ -60,3 +60,18 @@
     font-size: 15px;
   }
 }
+
+@media (min-width: 960px) {
+  .avatar--md {
+    width: 48px;
+    height: 48px;
+    font-size: 17px;
+  }
+
+  .avatar--lg {
+    width: 74px;
+    height: 74px;
+    border-radius: 22px;
+    font-size: 27px;
+  }
+}
