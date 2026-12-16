@@ -31,7 +31,8 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - `vite-plugin-pwa` (Workbox)
 - `localStorage` encapsulado en el hook `useDebtors`
 - `@fontsource/bebas-neue` y `@fontsource/nunito` para tipografía local
-- Sin router ni librerías de UI externas: rutas por hash (`#/` y `#/debtor/:id`, con alias `#/deudor/:id`) compatibles con cualquier hosting estático
+- React Router DOM para la navegación con rutas limpias en inglés (`/` y `/debtor/:id`) y redirecciones desde `/deudor/:id` y enlaces hash antiguos
+- Sin librerías de UI externas
 
 ## Requisitos
 
@@ -135,7 +136,7 @@ spot-me/
 │  │  ├─ date.js                 # Fechas locales YYYY-MM-DD sin desfases
 │  │  ├─ format.js               # Moneda, iniciales, búsqueda, saldos
 │  │  └─ id.js                   # UUID con fallback
-│  ├─ App.jsx                    # Rutas por hash y composición de vistas
+│  ├─ App.jsx                    # Rutas con React Router y composición de vistas
 │  ├─ config.js                  # Nombre, moneda, locale y clave de storage
 │  └─ main.jsx                   # Entrada, fuentes y registro del service worker
 ├─ index.html
@@ -231,7 +232,9 @@ export const LOCALE = 'es-CO'
 
 Los colores, radios y tipografías están definidos como variables CSS en `src/styles/global.css`. Usa `--font-display` para títulos (Bebas Neue) y `--font-body` para el resto (Nunito).
 
-Si publicas en un subdirectorio (por ejemplo GitHub Pages), ajusta `base` en `vite.config.js` y `start_url`/`scope` del manifest.
+Si publicas en un subdirectorio (por ejemplo GitHub Pages), ajusta `base` en `vite.config.js`, `start_url`/`scope` del manifest y añade `basename={import.meta.env.BASE_URL}` al `BrowserRouter` en `src/App.jsx`.
+
+Al usar rutas limpias con `BrowserRouter`, el servidor debe devolver `index.html` para cualquier ruta (SPA fallback). Vite lo hace en desarrollo y `preview`, y el service worker usa `navigateFallback: 'index.html'`; en un hosting estático añade la reescritura correspondiente (por ejemplo, un `404.html` que copie `index.html` en GitHub Pages).
 
 ## PWA
 
