@@ -76,12 +76,10 @@ export default function DebtorDetail({
     } else {
       onAddTransaction(debtor.id, data)
     }
-    setTransactionModal(null)
   }
 
   const handleEditDebtor = (data) => {
     onUpdateDebtor(debtor.id, data)
-    setEditingDebtor(false)
   }
 
   const handleConfirm = () => {

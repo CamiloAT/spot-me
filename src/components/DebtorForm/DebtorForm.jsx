@@ -11,7 +11,7 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
   const [note, setNote] = useState(debtor?.note ?? '')
   const [error, setError] = useState('')
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event, close) => {
     event.preventDefault()
     const cleanName = name.trim()
 
@@ -22,6 +22,7 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
 
     try {
       onSubmit({ name: cleanName, phone: phone.trim(), note: note.trim() })
+      close()
     } catch (submitError) {
       setError(submitError?.message || 'No se pudo guardar el deudor.')
     }
@@ -37,7 +38,8 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
       }
       onClose={onClose}
     >
-      <Form className="debtor-form" onSubmit={handleSubmit}>
+      {({ close }) => (
+      <Form className="debtor-form" onSubmit={(event) => handleSubmit(event, close)}>
         <FormField id="debtor-name" label="Nombre" required>
           <input
             id="debtor-name"
@@ -85,7 +87,7 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
         <FormError>{error}</FormError>
 
         <FormActions>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={close}>
             Cancelar
           </Button>
           <Button type="submit">
@@ -93,6 +95,7 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
           </Button>
         </FormActions>
       </Form>
+      )}
     </Modal>
   )
 }

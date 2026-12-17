@@ -12,25 +12,27 @@ export default function ConfirmDialog({
   onConfirm,
   onClose,
 }) {
-  const handleConfirm = () => {
-    onConfirm()
-    onClose()
-  }
-
   return (
     <Modal title={title} onClose={onClose} size="sm">
-      <p className="confirm__message">{message}</p>
-      <FormActions>
-        <Button variant="ghost" onClick={onClose} data-autofocus>
-          {cancelLabel}
-        </Button>
-        <Button
-          variant={tone === 'danger' ? 'danger' : 'primary'}
-          onClick={handleConfirm}
-        >
-          {confirmLabel}
-        </Button>
-      </FormActions>
+      {({ close }) => (
+        <>
+          <p className="confirm__message">{message}</p>
+          <FormActions>
+            <Button variant="ghost" onClick={close} data-autofocus>
+              {cancelLabel}
+            </Button>
+            <Button
+              variant={tone === 'danger' ? 'danger' : 'primary'}
+              onClick={() => {
+                onConfirm()
+                close()
+              }}
+            >
+              {confirmLabel}
+            </Button>
+          </FormActions>
+        </>
+      )}
     </Modal>
   )
 }

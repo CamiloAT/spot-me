@@ -38,7 +38,7 @@ export default function TransactionForm({
       ? 'Registrar préstamo'
       : 'Registrar devolución'
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event, close) => {
     event.preventDefault()
 
     const parsedAmount = parseMoneyInput(amount)
@@ -64,6 +64,7 @@ export default function TransactionForm({
         date,
         reason: cleanReason,
       })
+      close()
     } catch (submitError) {
       setError(submitError?.message || 'No se pudo guardar el movimiento.')
     }
@@ -75,7 +76,8 @@ export default function TransactionForm({
       subtitle={debtorName ? `Cuenta de ${debtorName}` : undefined}
       onClose={onClose}
     >
-      <Form className="transaction-form" onSubmit={handleSubmit}>
+      {({ close }) => (
+      <Form className="transaction-form" onSubmit={(event) => handleSubmit(event, close)}>
         <fieldset className="segmented">
           <legend className="field__label">Tipo de movimiento</legend>
           <div className="segmented__options">
@@ -190,7 +192,7 @@ export default function TransactionForm({
         <FormError>{error}</FormError>
 
         <FormActions>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={close}>
             Cancelar
           </Button>
           <Button type="submit" variant={type === 'payment' ? 'payment' : 'primary'}>
@@ -202,6 +204,7 @@ export default function TransactionForm({
           </Button>
         </FormActions>
       </Form>
+      )}
     </Modal>
   )
 }

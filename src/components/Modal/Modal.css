@@ -10,12 +10,47 @@
 
 @keyframes sheet-in {
   from {
-    opacity: 0.5;
-    transform: translateY(26px);
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
   }
   to {
     opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-out {
+  from {
     transform: translateY(0);
+  }
+  to {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
   }
 }
 
@@ -31,6 +66,11 @@
   animation: fade-in 0.2s ease;
 }
 
+.modal-backdrop--closing {
+  pointer-events: none;
+  animation: backdrop-out 0.3s ease forwards;
+}
+
 .modal {
   width: 100%;
   max-width: 540px;
@@ -41,7 +81,12 @@
   background: var(--card);
   box-shadow: 0 -22px 60px rgba(0, 0, 0, 0.26);
   overscroll-behavior: contain;
-  animation: sheet-in 0.28s cubic-bezier(0.22, 0.7, 0.2, 1);
+  animation: sheet-in 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.modal--closing {
+  animation: sheet-out 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .modal--sm {
@@ -85,8 +130,17 @@
     padding: 24px;
   }
 
+  .modal-backdrop.modal-backdrop--closing {
+    animation: backdrop-out 0.2s ease forwards;
+  }
+
   .modal {
     border-radius: 24px;
+    animation: dialog-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal.modal--closing {
+    animation: dialog-out 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
 
   .modal__header {

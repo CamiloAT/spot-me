@@ -103,7 +103,6 @@ export default function Home({
 
   const handleCreate = (data) => {
     const debtor = onCreateDebtor(data)
-    setShowForm(false)
     if (debtor?.id) onOpenDebtor(debtor.id)
   }
 
