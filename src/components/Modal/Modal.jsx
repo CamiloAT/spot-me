@@ -69,7 +69,8 @@ export default function Modal({ title, subtitle, onClose, children, size = 'md' 
 
       if (event.key !== 'Tab') return
 
-      const nodes = [...panel.querySelectorAll(FOCUSABLE)].filter(
+      const portalNodes = [...document.querySelectorAll(`[data-modal-portal] ${FOCUSABLE}`)]
+      const nodes = [...panel.querySelectorAll(FOCUSABLE), ...portalNodes].filter(
         (node) => node.offsetParent !== null,
       )
       if (nodes.length === 0) {
