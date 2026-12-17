@@ -32,7 +32,8 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - `localStorage` encapsulado en el hook `useDebtors`
 - `@fontsource/bebas-neue` y `@fontsource/nunito` para tipografía local
 - React Router DOM para la navegación con rutas limpias en inglés (`/` y `/debtor/:id`) y redirecciones desde `/deudor/:id` y enlaces hash antiguos
-- Sin librerías de UI externas
+- `react-day-picker` v10 + `date-fns` para el selector de fecha personalizado
+- Componentes propios con CSS puro; sin librerías de UI genéricas
 
 ## Requisitos
 
@@ -81,6 +82,7 @@ Para probar el modo offline, activa **Network → Offline** en DevTools y recarg
 - Cada componente reutilizable vive en `src/components/<Component>/` con su propio `.jsx` y `.css`.
 - `src/components/Form/` concentra las primitivas compartidas de formularios (`Form`, `FormField`, `FormActions` y `FormError`).
 - `src/components/Button/` e `src/components/IconButton/` centralizan los botones y sus variantes.
+- `src/components/DatePicker/` envuelve `react-day-picker` y `date-fns` para mostrar un calendario en español que trabaja con fechas `YYYY-MM-DD`.
 - Las imágenes y recursos que importa React van en `src/assets/`. Los archivos que necesitan una URL pública (favicon, iconos PWA) permanecen en `public/`.
 - El código, los nombres de archivos, variables y comentarios están en inglés. Los textos visibles para el usuario están en español.
 
@@ -106,6 +108,7 @@ spot-me/
 │  │  ├─ Badge/
 │  │  ├─ Button/
 │  │  ├─ ConfirmDialog/
+│  │  ├─ DatePicker/              # Calendario con react-day-picker
 │  │  ├─ DebtorForm/
 │  │  ├─ DebtorRow/
 │  │  ├─ EmptyState/
@@ -180,7 +183,7 @@ spot-me/
 - `type`: `loan` suma a la deuda; `payment` resta.
 - `amount`: número redondeado a centavos.
 - `date`: `YYYY-MM-DD` en hora local. La vista de detalle ordena por fecha descendente y agrupa por mes.
-- `reason`: obligatorio para préstamos, opcional para devoluciones.
+- `reason`: opcional tanto para préstamos como para devoluciones.
 - El saldo es **suma de préstamos − suma de devoluciones**. Un saldo negativo se muestra como **A favor** del deudor.
 
 Los datos se guardan en la clave:
@@ -251,7 +254,7 @@ Configurada en `vite.config.js` con `vite-plugin-pwa`:
 - Build de producción correcto tras la reorganización (`npm run build`).
 - Flujo completo de alta de deudor, préstamos, devoluciones, edición y eliminación.
 - Cálculo de saldos y total general.
-- Validaciones de formulario (monto, fecha, motivo obligatorio en préstamos).
+- Validaciones de formulario (monto y fecha obligatorios; motivo opcional).
 - Búsqueda sin acentos y filtros.
 - Persistencia tras recargar y sincronización entre pestañas.
 - Build de producción, manifest, service worker, precache y **uso completo offline** (incluida la creación de movimientos y recarga sin conexión).

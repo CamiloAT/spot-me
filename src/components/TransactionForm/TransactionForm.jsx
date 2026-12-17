@@ -1,11 +1,17 @@
 import { useState } from 'react'
 import Button from '../Button/Button'
+import DatePicker from '../DatePicker/DatePicker'
 import { Form, FormActions, FormError, FormField } from '../Form/Form'
 import Modal from '../Modal/Modal'
 import { ArrowDownLeftIcon, ArrowUpRightIcon } from '../Icons/Icons'
 import { CURRENCY_SYMBOL } from '../../config'
 import { isValidISODate, todayISO } from '../../utils/date'
-import { roundMoney } from '../../utils/format'
+import {
+  formatMoneyInput,
+  formatMoneyValue,
+  parseMoneyInput,
+  roundMoney,
+} from '../../utils/format'
 import './TransactionForm.css'
 
 const MAX_AMOUNT = 999_999_999_999
@@ -19,7 +25,9 @@ export default function TransactionForm({
 }) {
   const isEdit = Boolean(transaction)
   const [type, setType] = useState(transaction?.type ?? initialType)
-  const [amount, setAmount] = useState(transaction ? String(transaction.amount) : '')
+  const [amount, setAmount] = useState(() =>
+    transaction ? formatMoneyValue(transaction.amount) : '',
+  )
   const [date, setDate] = useState(transaction?.date ?? todayISO())
   const [reason, setReason] = useState(transaction?.reason ?? '')
   const [error, setError] = useState('')
@@ -33,7 +41,7 @@ export default function TransactionForm({
   const handleSubmit = (event) => {
     event.preventDefault()
 
-    const parsedAmount = Number(String(amount).replace(',', '.'))
+    const parsedAmount = parseMoneyInput(amount)
     if (!String(amount).trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError('Ingresa un monto mayor que cero.')
       return
@@ -48,10 +56,6 @@ export default function TransactionForm({
     }
 
     const cleanReason = reason.trim()
-    if (type === 'loan' && !cleanReason) {
-      setError('El motivo es obligatorio para los préstamos.')
-      return
-    }
 
     try {
       onSubmit({
@@ -125,13 +129,12 @@ export default function TransactionForm({
               <input
                 id="tx-amount"
                 className="field__input input-affix__input"
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step="0.01"
-                min="0.01"
+                autoComplete="off"
                 value={amount}
                 onChange={(event) => {
-                  setAmount(event.target.value)
+                  setAmount(formatMoneyInput(event.target.value))
                   if (error) setError('')
                 }}
                 placeholder="0"
@@ -141,13 +144,11 @@ export default function TransactionForm({
           </FormField>
 
           <FormField id="tx-date" label="Fecha" required>
-            <input
+            <DatePicker
               id="tx-date"
-              className="field__input"
-              type="date"
               value={date}
-              onChange={(event) => {
-                setDate(event.target.value)
+              onChange={(nextDate) => {
+                setDate(nextDate)
                 if (error) setError('')
               }}
             />
@@ -161,8 +162,7 @@ export default function TransactionForm({
         <FormField
           id="tx-reason"
           label="Motivo"
-          required={type === 'loan'}
-          optional={type !== 'loan'}
+          optional
           hint={
             type === 'loan'
               ? 'Describe para qué fue el préstamo. Te servirá para futuras aclaraciones.'

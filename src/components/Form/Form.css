@@ -58,7 +58,7 @@
 .field__input--textarea {
   min-height: 74px;
   line-height: 1.5;
-  resize: vertical;
+  resize: none;
 }
 
 input[type='date'].field__input {

@@ -1,0 +1,132 @@
+/* -------------------------------------------------------------------------- */
+/*  Custom date picker                                                        */
+/* -------------------------------------------------------------------------- */
+
+.datepicker {
+  position: relative;
+}
+
+.datepicker__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.datepicker__trigger--open {
+  border-color: var(--accent);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(31, 107, 80, 0.12);
+}
+
+.datepicker__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.datepicker__placeholder {
+  color: #a8aa9f;
+}
+
+.datepicker__icon {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.datepicker__popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 70;
+  max-width: 100%;
+  padding: 7px 8px 6px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-md);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  react-day-picker theme                                                    */
+/* -------------------------------------------------------------------------- */
+
+.datepicker__popup .rdp-root {
+  --rdp-accent-color: var(--accent);
+  --rdp-accent-background-color: var(--accent-soft);
+  --rdp-day-height: 29px;
+  --rdp-day-width: 29px;
+  --rdp-day_button-height: 27px;
+  --rdp-day_button-width: 27px;
+  --rdp-day_button-border-radius: 50%;
+  --rdp-day_button-border: 1px solid transparent;
+  --rdp-selected-border: 0;
+  --rdp-today-color: var(--accent);
+  --rdp-nav_button-height: 24px;
+  --rdp-nav_button-width: 24px;
+  --rdp-nav-height: 28px;
+  --rdp-months-gap: 12px;
+  --rdp-weekday-padding: 3px 0;
+
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+}
+
+.datepicker__popup .rdp-month_caption {
+  height: var(--rdp-nav-height);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.datepicker__popup .rdp-weekday {
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.datepicker__popup .rdp-button_previous .rdp-chevron,
+.datepicker__popup .rdp-button_next .rdp-chevron {
+  width: 12px;
+  height: 12px;
+}
+
+.datepicker__popup .rdp-selected {
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.datepicker__popup .rdp-selected .rdp-day_button {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.datepicker__popup .rdp-day_button:hover {
+  background: var(--accent-soft);
+}
+
+.datepicker__popup .rdp-selected .rdp-day_button:hover {
+  background: var(--accent-dark);
+}
+
+.datepicker__popup .rdp-button_previous,
+.datepicker__popup .rdp-button_next {
+  border-radius: 9px;
+  color: var(--ink-soft);
+}
+
+.datepicker__popup .rdp-button_previous:hover,
+.datepicker__popup .rdp-button_next:hover {
+  background: var(--paper-soft);
+}
