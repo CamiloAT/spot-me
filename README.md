@@ -19,10 +19,11 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - **Historial cronológico** agrupado por mes, con edición y eliminación de movimientos.
 - **Acceso solo con Google**: inicio y cierre de sesión con Google OAuth 2.0 a través de Neon Auth; toda la app queda detrás del inicio de sesión y no hay formularios de correo/contraseña.
 - **Datos por cuenta**: cada usuario autenticado tiene su propia libreta en `localStorage`; los datos antiguos se migran una sola vez a la primera cuenta que inicia sesión.
+- **Acciones rápidas**: botón flotante circular abajo a la derecha que difumina la pantalla y despliega opciones para añadir un deudor, registrar un préstamo o registrar una devolución desde Inicio.
 - **Persistencia local** con `localStorage`, sincronización entre pestañas y validación de datos guardados.
 - **PWA instalable** con manifest, iconos, service worker, precache y aviso de instalación.
 - **Diseño de libreta limpia**: mobile-first, CSS puro, sin librerías de UI.
-- **Interfaz de escritorio**: a partir de `960px` la cabecera de Inicio y la barra superior del detalle quedan a los bordes, mientras el contenido principal se centra con un ancho máximo de `900px`. La búsqueda y los filtros van en una fila, la lista es unificada, la tipografía es más grande y el botón **Agregar deudor** queda fijo abajo al centro. El menú de cuenta usa solo un avatar circular. La vista móvil permanece igual.
+- **Interfaz de escritorio**: a partir de `960px` la cabecera de Inicio y la barra superior del detalle quedan a los bordes, mientras el contenido principal se centra con un ancho máximo de `900px`. La búsqueda y los filtros van en una fila, la lista es unificada, la tipografía es más grande y las acciones rápidas quedan en un botón circular abajo a la derecha. El menú de cuenta usa solo un avatar circular. La vista móvil permanece igual.
 - **Tipografía local**: Bebas Neue para títulos y Nunito para texto e interfaz; se incluyen en el bundle y funcionan offline.
 - **Accesibilidad**: modales con foco atrapado, cierre con `Escape`, etiquetas, `aria-live` en errores y foco visible.
 
@@ -246,6 +247,7 @@ spot-me/
 │  │  ├─ Icons/                  # Iconos SVG inline
 │  │  ├─ InstallPrompt/
 │  │  ├─ Modal/                  # Modal accesible (bottom sheet en móvil)
+│  │  ├─ QuickActions/           # Botón flotante y acciones rápidas
 │  │  ├─ TopBar/
 │  │  ├─ TransactionForm/
 │  │  ├─ TransactionItem/

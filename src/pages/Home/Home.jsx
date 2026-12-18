@@ -4,11 +4,12 @@ import DebtorForm from '../../components/DebtorForm/DebtorForm'
 import DebtorRow from '../../components/DebtorRow/DebtorRow'
 import EmptyState from '../../components/EmptyState/EmptyState'
 import InstallPrompt from '../../components/InstallPrompt/InstallPrompt'
+import QuickActions from '../../components/QuickActions/QuickActions'
+import TransactionForm from '../../components/TransactionForm/TransactionForm'
 import UserMenu from '../../components/UserMenu/UserMenu'
 import {
   LockIcon,
   LogoMark,
-  PlusIcon,
   SearchIcon,
   UserPlusIcon,
   WalletIcon,
@@ -31,10 +32,12 @@ export default function Home({
   pendingCount,
   onCreateDebtor,
   onOpenDebtor,
+  onAddTransaction,
 }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
   const [showForm, setShowForm] = useState(false)
+  const [transactionForm, setTransactionForm] = useState(null)
 
   const settledCount = useMemo(
     () => debtors.filter((debtor) => Math.abs(getDebtorBalance(debtor)) <= 0.004).length,
@@ -105,6 +108,10 @@ export default function Home({
   const handleCreate = (data) => {
     const debtor = onCreateDebtor(data)
     if (debtor?.id) onOpenDebtor(debtor.id)
+  }
+
+  const handleTransactionSubmit = ({ debtorId, ...transaction }) => {
+    onAddTransaction(debtorId, transaction)
   }
 
   const clearFilters = () => {
@@ -248,11 +255,13 @@ export default function Home({
         )}
       </section>
 
-      {hasDebtors ? (
-        <button type="button" className="fab" onClick={() => setShowForm(true)}>
-          <PlusIcon size={20} />
-          Agregar deudor
-        </button>
+      {!showForm && !transactionForm ? (
+        <QuickActions
+          canRegisterTransactions={hasDebtors}
+          onAddDebtor={() => setShowForm(true)}
+          onRegisterLoan={() => setTransactionForm({ initialType: 'loan' })}
+          onRegisterPayment={() => setTransactionForm({ initialType: 'payment' })}
+        />
       ) : null}
 
       <footer className="app-footer">
@@ -262,6 +271,15 @@ export default function Home({
 
       {showForm ? (
         <DebtorForm onClose={() => setShowForm(false)} onSubmit={handleCreate} />
+      ) : null}
+
+      {transactionForm ? (
+        <TransactionForm
+          debtors={debtors}
+          initialType={transactionForm.initialType}
+          onSubmit={handleTransactionSubmit}
+          onClose={() => setTransactionForm(null)}
+        />
       ) : null}
     </main>
   )

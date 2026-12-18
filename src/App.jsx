@@ -49,7 +49,13 @@ function ScrollToTop() {
   return null
 }
 
-function HomePage({ debtors, totalBalance, pendingCount, onCreateDebtor }) {
+function HomePage({
+  debtors,
+  totalBalance,
+  pendingCount,
+  onCreateDebtor,
+  onAddTransaction,
+}) {
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -70,6 +76,7 @@ function HomePage({ debtors, totalBalance, pendingCount, onCreateDebtor }) {
       pendingCount={pendingCount}
       onCreateDebtor={onCreateDebtor}
       onOpenDebtor={openDebtor}
+      onAddTransaction={onAddTransaction}
     />
   )
 }
@@ -169,6 +176,7 @@ function AuthenticatedApp({ userId }) {
               totalBalance={totalBalance}
               pendingCount={pendingCount}
               onCreateDebtor={addDebtor}
+              onAddTransaction={addTransaction}
             />
           }
         />

@@ -3,7 +3,7 @@ import Button from '../Button/Button'
 import DatePicker from '../DatePicker/DatePicker'
 import { Form, FormActions, FormError, FormField } from '../Form/Form'
 import Modal from '../Modal/Modal'
-import { ArrowDownLeftIcon, ArrowUpRightIcon } from '../Icons/Icons'
+import { ArrowDownLeftIcon, ArrowUpRightIcon, ChevronDownIcon } from '../Icons/Icons'
 import { CURRENCY_SYMBOL } from '../../config'
 import { isValidISODate, todayISO } from '../../utils/date'
 import {
@@ -18,12 +18,15 @@ const MAX_AMOUNT = 999_999_999_999
 
 export default function TransactionForm({
   debtorName,
+  debtors = null,
   transaction = null,
   initialType = 'loan',
   onSubmit,
   onClose,
 }) {
   const isEdit = Boolean(transaction)
+  const requiresDebtor = Array.isArray(debtors)
+  const [debtorId, setDebtorId] = useState('')
   const [type, setType] = useState(transaction?.type ?? initialType)
   const [amount, setAmount] = useState(() =>
     transaction ? formatMoneyValue(transaction.amount) : '',
@@ -40,6 +43,17 @@ export default function TransactionForm({
 
   const handleSubmit = (event, close) => {
     event.preventDefault()
+
+    if (requiresDebtor) {
+      if (debtors.length === 0) {
+        setError('Primero agrega un deudor.')
+        return
+      }
+      if (!debtorId) {
+        setError('Elige el deudor del movimiento.')
+        return
+      }
+    }
 
     const parsedAmount = parseMoneyInput(amount)
     if (!String(amount).trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
@@ -58,12 +72,16 @@ export default function TransactionForm({
     const cleanReason = reason.trim()
 
     try {
-      onSubmit({
+      const payload = {
         type,
         amount: roundMoney(parsedAmount),
         date,
         reason: cleanReason,
-      })
+      }
+
+      if (requiresDebtor) payload.debtorId = debtorId
+
+      onSubmit(payload)
       close()
     } catch (submitError) {
       setError(submitError?.message || 'No se pudo guardar el movimiento.')
@@ -73,11 +91,44 @@ export default function TransactionForm({
   return (
     <Modal
       title={title}
-      subtitle={debtorName ? `Cuenta de ${debtorName}` : undefined}
+      subtitle={
+        requiresDebtor
+          ? 'Selecciona el deudor y completa los datos del movimiento.'
+          : debtorName
+            ? `Cuenta de ${debtorName}`
+            : undefined
+      }
       onClose={onClose}
     >
       {({ close }) => (
       <Form className="transaction-form" onSubmit={(event) => handleSubmit(event, close)}>
+        {requiresDebtor ? (
+          <FormField id="tx-debtor" label="Deudor" required>
+            <div className="select-affix">
+              <select
+                id="tx-debtor"
+                className="field__input select-affix__select"
+                value={debtorId}
+                onChange={(event) => {
+                  setDebtorId(event.target.value)
+                  if (error) setError('')
+                }}
+                data-autofocus
+              >
+                <option value="" disabled>
+                  Selecciona un deudor
+                </option>
+                {debtors.map((debtor) => (
+                  <option key={debtor.id} value={debtor.id}>
+                    {debtor.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDownIcon size={16} className="select-affix__icon" />
+            </div>
+          </FormField>
+        ) : null}
+
         <fieldset className="segmented">
           <legend className="field__label">Tipo de movimiento</legend>
           <div className="segmented__options">
@@ -140,7 +191,7 @@ export default function TransactionForm({
                   if (error) setError('')
                 }}
                 placeholder="0"
-                data-autofocus
+                data-autofocus={requiresDebtor ? undefined : ''}
               />
             </div>
           </FormField>
