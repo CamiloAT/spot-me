@@ -55,6 +55,24 @@
   color: var(--ink);
 }
 
+.btn--google {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 2px 4px rgba(28, 42, 36, 0.05), 0 14px 26px -20px rgba(28, 42, 36, 0.45);
+}
+
+.btn--google:hover {
+  border-color: var(--line-strong);
+  background: #ffffff;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
+}
+
 .btn--danger {
   background: var(--danger);
   color: #ffffff;

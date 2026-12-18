@@ -9,9 +9,11 @@ import {
   useParams,
 } from 'react-router-dom'
 import AppAlert from './components/AppAlert/AppAlert'
+import { useAuth } from './auth/AuthProvider'
 import { useDebtors } from './hooks/useDebtors'
 import DebtorDetail from './pages/DebtorDetail/DebtorDetail'
 import Home from './pages/Home/Home'
+import Login from './pages/Login/Login'
 import NotFound from './pages/NotFound/NotFound'
 
 const APP_TITLE = 'Spot Me · Préstamos personales'
@@ -138,7 +140,7 @@ function LegacyDebtorRedirect() {
   return <Navigate to={debtorPath(id ?? '')} replace />
 }
 
-export default function App() {
+function AuthenticatedApp({ userId }) {
   const {
     debtors,
     totalBalance,
@@ -150,7 +152,7 @@ export default function App() {
     addTransaction,
     updateTransaction,
     removeTransaction,
-  } = useDebtors()
+  } = useDebtors(userId)
 
   return (
     <BrowserRouter>
@@ -188,4 +190,15 @@ export default function App() {
       </Routes>
     </BrowserRouter>
   )
+}
+
+export default function App() {
+  const { isConfigured, isPending, user } = useAuth()
+
+  if (!isConfigured) return <Login status="config-missing" />
+  if (isPending) return <Login status="loading" />
+  if (!user) return <Login />
+
+  // Keying by user id remounts the data hook with that account's storage namespace.
+  return <AuthenticatedApp key={user.id} userId={user.id} />
 }

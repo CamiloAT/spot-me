@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { STORAGE_KEY } from '../config'
+import {
+  LEGACY_STORAGE_OWNER_KEY,
+  STORAGE_KEY,
+  USER_STORAGE_PREFIX,
+} from '../config'
 import { isValidISODate, todayISO } from '../utils/date'
 import { roundMoney } from '../utils/format'
 import { createId } from '../utils/id'
@@ -65,17 +69,78 @@ export function sanitizeDebtors(value) {
   return value.map(normalizeDebtor).filter(Boolean)
 }
 
-function readStoredDebtors() {
-  if (typeof window === 'undefined') return []
+export function getUserStorageKey(userId) {
+  const id = String(userId ?? '').trim()
+  if (!id) throw new Error('A user id is required to load debtors.')
+  return `${USER_STORAGE_PREFIX}${encodeURIComponent(id)}`
+}
 
+function readStoredList(storageKey) {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
+    const raw = window.localStorage.getItem(storageKey)
+    if (raw === null) return null
     return sanitizeDebtors(JSON.parse(raw))
   } catch (error) {
     console.warn('[Spot Me] Could not read the saved data.', error)
-    return []
+    return null
   }
+}
+
+/**
+ * Moves the pre-auth global data to the first account that signs in.
+ * A marker prevents a second account from ever claiming the same legacy data.
+ */
+function migrateLegacyDebtors(userKey) {
+  if (typeof window === 'undefined') return null
+
+  try {
+    const owner = window.localStorage.getItem(LEGACY_STORAGE_OWNER_KEY)
+    if (owner && owner !== userKey) return null
+
+    const legacyRaw = window.localStorage.getItem(STORAGE_KEY)
+    if (legacyRaw === null) return null
+
+    let legacyDebtors
+    try {
+      legacyDebtors = sanitizeDebtors(JSON.parse(legacyRaw))
+    } catch (parseError) {
+      console.warn('[Spot Me] Could not read the legacy saved data.', parseError)
+      return null
+    }
+
+    if (window.localStorage.getItem(userKey) !== null) {
+      // Same account already received the data in an earlier partial migration.
+      if (owner === userKey) {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY)
+        } catch {
+          // Ignore cleanup failures; the owner marker already protects the data.
+        }
+      }
+      return null
+    }
+
+    try {
+      window.localStorage.setItem(LEGACY_STORAGE_OWNER_KEY, userKey)
+      window.localStorage.setItem(userKey, JSON.stringify(legacyDebtors))
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch (writeError) {
+      console.warn('[Spot Me] Could not finish migrating the legacy data.', writeError)
+      // Keep showing the migrated data in memory; the next load retries the write.
+    }
+
+    return legacyDebtors
+  } catch (error) {
+    console.warn('[Spot Me] Could not migrate the legacy saved data.', error)
+    return null
+  }
+}
+
+function readStoredDebtors(userKey) {
+  if (typeof window === 'undefined') return []
+  const migrated = migrateLegacyDebtors(userKey)
+  if (migrated) return migrated
+  return readStoredList(userKey) ?? []
 }
 
 /* -------------------------------------------------------------------------- */
@@ -114,15 +179,16 @@ export function sortTransactions(transactions) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Debtor state + localStorage persistence.
+ * Debtor state + localStorage persistence, scoped to the signed-in user.
  *
  * To migrate to a REST API or Firebase later, only replace:
  *   - readStoredDebtors()   -> initial remote fetch
  *   - the save effect       -> POST/PUT/DELETE calls
  * Components never know where the data is persisted.
  */
-export function useDebtors() {
-  const [debtors, setDebtors] = useState(readStoredDebtors)
+export function useDebtors(userId) {
+  const storageKey = getUserStorageKey(userId)
+  const [debtors, setDebtors] = useState(() => readStoredDebtors(storageKey))
   const [storageError, setStorageError] = useState(null)
 
   // Avoids rewriting on mount, so corrupted or older data is not overwritten.
@@ -134,7 +200,7 @@ export function useDebtors() {
     if (serialized === lastSerializedRef.current) return
 
     try {
-      window.localStorage.setItem(STORAGE_KEY, serialized)
+      window.localStorage.setItem(storageKey, serialized)
       lastSerializedRef.current = serialized
       setStorageError((current) => (current ? null : current))
     } catch (error) {
@@ -143,12 +209,12 @@ export function useDebtors() {
         'No se pudo guardar en este dispositivo. Revisa el espacio disponible o el modo privado del navegador.',
       )
     }
-  }, [serialized])
+  }, [serialized, storageKey])
 
-  // Sync across open tabs.
+  // Sync across open tabs (same signed-in account only).
   useEffect(() => {
     const handleStorage = (event) => {
-      if (event.key !== STORAGE_KEY) return
+      if (event.key !== storageKey) return
 
       try {
         const incoming = event.newValue ? sanitizeDebtors(JSON.parse(event.newValue)) : []
@@ -161,7 +227,7 @@ export function useDebtors() {
 
     window.addEventListener('storage', handleStorage)
     return () => window.removeEventListener('storage', handleStorage)
-  }, [])
+  }, [storageKey])
 
   const addDebtor = useCallback(({ name, phone = '', note = '' }) => {
     const cleanName = cleanText(name, MAX_NAME_LENGTH)

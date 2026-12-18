@@ -4,6 +4,7 @@ import DebtorForm from '../../components/DebtorForm/DebtorForm'
 import DebtorRow from '../../components/DebtorRow/DebtorRow'
 import EmptyState from '../../components/EmptyState/EmptyState'
 import InstallPrompt from '../../components/InstallPrompt/InstallPrompt'
+import UserMenu from '../../components/UserMenu/UserMenu'
 import {
   LockIcon,
   LogoMark,
@@ -129,10 +130,13 @@ export default function Home({
             <p className="brand__tagline">{APP_TAGLINE}</p>
           </div>
         </div>
-        <Button className="app-header__action" onClick={() => setShowForm(true)}>
-          <PlusIcon size={18} />
-          Agregar deudor
-        </Button>
+        <div className="app-header__actions">
+          <Button className="app-header__action" onClick={() => setShowForm(true)}>
+            <PlusIcon size={18} />
+            Agregar deudor
+          </Button>
+          <UserMenu />
+        </div>
       </header>
 
       <aside className="home-sidebar">
@@ -259,7 +263,7 @@ export default function Home({
 
       <footer className="app-footer">
         <LockIcon size={13} />
-        <span>Datos guardados solo en este dispositivo · Funciona sin conexión</span>
+        <span>Datos guardados en este dispositivo, asociados a tu cuenta · Funciona sin conexión</span>
       </footer>
 
       {showForm ? (
