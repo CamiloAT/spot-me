@@ -243,8 +243,8 @@
 }
 
 .login__card--status {
-  padding-top: 40px;
-  padding-bottom: 36px;
+  padding-top: 36px;
+  padding-bottom: 32px;
 }
 
 .login__chip {
@@ -306,13 +306,6 @@
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: login-spin 0.8s linear infinite;
-}
-
-.login__spinner--large {
-  width: 34px;
-  height: 34px;
-  margin: 2px auto 16px;
-  border-width: 3px;
 }
 
 .login__error {

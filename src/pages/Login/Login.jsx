@@ -96,7 +96,6 @@ export default function Login({ status = 'login' }) {
       <Shell>
         <Brand />
         <section className="login__card login__card--status" role="status" aria-live="polite">
-          <span className="login__spinner login__spinner--large" aria-hidden="true" />
           <h1 className="login__title">Comprobando tu sesión…</h1>
           <p className="login__description">
             Un momento, estamos verificando tu cuenta de Google.
