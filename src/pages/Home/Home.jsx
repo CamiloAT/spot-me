@@ -130,13 +130,7 @@ export default function Home({
             <p className="brand__tagline">{APP_TAGLINE}</p>
           </div>
         </div>
-        <div className="app-header__actions">
-          <Button className="app-header__action" onClick={() => setShowForm(true)}>
-            <PlusIcon size={18} />
-            Agregar deudor
-          </Button>
-          <UserMenu />
-        </div>
+        <UserMenu />
       </header>
 
       <aside className="home-sidebar">

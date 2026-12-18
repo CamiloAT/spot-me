@@ -10,17 +10,6 @@
   margin-bottom: 20px;
 }
 
-.app-header__actions {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 10px;
-}
-
-.app-header .app-header__action {
-  display: none;
-}
-
 .brand {
   display: flex;
   align-items: center;
@@ -358,6 +347,15 @@
     margin-bottom: 28px;
   }
 
+  .home-sidebar,
+  .home-main,
+  .app-footer {
+    width: 100%;
+    max-width: var(--content-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   .brand {
     gap: 14px;
   }
@@ -369,13 +367,6 @@
   .brand__tagline {
     margin-top: 5px;
     font-size: 13px;
-  }
-
-  .app-header .app-header__action {
-    display: inline-flex;
-    gap: 8px;
-    height: 46px;
-    padding: 0 20px;
   }
 
   .total-card {
@@ -428,7 +419,9 @@
   }
 
   .fab {
-    display: none;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    height: 54px;
+    padding: 0 24px;
   }
 
   .app-footer {

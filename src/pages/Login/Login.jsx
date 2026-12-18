@@ -160,7 +160,6 @@ export default function Login({ status = 'login' }) {
         </h1>
         <p className="login__description">
           Inicia sesión con tu cuenta de Google para ver y gestionar tus deudores.
-          Solo aceptamos cuentas de Google.
         </p>
 
         <Button

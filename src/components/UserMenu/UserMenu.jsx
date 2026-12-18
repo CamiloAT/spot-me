@@ -1,11 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useAuth } from '../../auth/AuthProvider'
 import { getInitials } from '../../utils/format'
-import {
-  AlertTriangleIcon,
-  ChevronDownIcon,
-  LogOutIcon,
-} from '../Icons/Icons'
+import { AlertTriangleIcon, LogOutIcon } from '../Icons/Icons'
 import './UserMenu.css'
 
 const SIGN_OUT_ERROR = 'No se pudo cerrar la sesión. Inténtalo de nuevo.'
@@ -113,8 +109,6 @@ export default function UserMenu() {
         onClick={toggleMenu}
       >
         {avatar}
-        <span className="user-menu__name">{displayName}</span>
-        <ChevronDownIcon size={15} className="user-menu__chevron" />
       </button>
 
       {open ? (

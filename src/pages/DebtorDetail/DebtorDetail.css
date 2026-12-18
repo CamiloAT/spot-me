@@ -190,9 +190,19 @@ a.profile__contact:hover {
 /* -------------------------------------------------------------------------- */
 
 @media (min-width: 960px) {
+  .balance-panel,
+  .history {
+    width: 100%;
+    max-width: var(--content-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   .profile {
     gap: 16px;
-    margin: 8px 2px 22px;
+    width: 100%;
+    max-width: var(--content-width);
+    margin: 8px auto 22px;
   }
 
   .profile__name {
@@ -218,7 +228,9 @@ a.profile__contact:hover {
 
   .detail-actions {
     gap: 12px;
-    margin: 16px 0 32px;
+    width: 100%;
+    max-width: var(--content-width);
+    margin: 16px auto 32px;
   }
 
   .section-heading {

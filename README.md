@@ -22,7 +22,7 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - **Persistencia local** con `localStorage`, sincronización entre pestañas y validación de datos guardados.
 - **PWA instalable** con manifest, iconos, service worker, precache y aviso de instalación.
 - **Diseño de libreta limpia**: mobile-first, CSS puro, sin librerías de UI.
-- **Interfaz de escritorio**: a partir de `960px` la vista se centra en una sola columna más ancha, con cabecera con acción rápida, búsqueda y filtros en una fila, lista unificada y tipografía más grande. La vista móvil permanece igual.
+- **Interfaz de escritorio**: a partir de `960px` la cabecera de Inicio y la barra superior del detalle quedan a los bordes, mientras el contenido principal se centra con un ancho máximo de `900px`. La búsqueda y los filtros van en una fila, la lista es unificada, la tipografía es más grande y el botón **Agregar deudor** queda fijo abajo al centro. El menú de cuenta usa solo un avatar circular. La vista móvil permanece igual.
 - **Tipografía local**: Bebas Neue para títulos y Nunito para texto e interfaz; se incluyen en el bundle y funcionan offline.
 - **Accesibilidad**: modales con foco atrapado, cierre con `Escape`, etiquetas, `aria-live` en errores y foco visible.
 

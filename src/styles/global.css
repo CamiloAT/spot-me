@@ -46,6 +46,7 @@
   --font-display: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
 
   --page-width: 720px;
+  --content-width: 900px;
 }
 
 *,
@@ -174,14 +175,17 @@ svg {
 
 @media (min-width: 960px) {
   :root {
-    --page-width: 900px;
+    --page-width: 100%;
   }
 
   .page {
     padding: calc(40px + env(safe-area-inset-top)) 32px 56px;
   }
 
-  .page.page--home,
+  .page.page--home {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom));
+  }
+
   .page.page--detail {
     padding-bottom: 56px;
   }
