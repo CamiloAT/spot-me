@@ -21,25 +21,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.select-affix {
-  position: relative;
-}
-
-.select-affix__select {
-  padding-right: 40px;
-  cursor: pointer;
-  appearance: none;
-}
-
-.select-affix__icon {
-  position: absolute;
-  top: 50%;
-  right: 13px;
-  color: var(--muted);
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
 .segmented {
   display: flex;
   flex-direction: column;

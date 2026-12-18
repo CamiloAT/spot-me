@@ -238,6 +238,7 @@ spot-me/
 │  │  ├─ Badge/
 │  │  ├─ Button/
 │  │  ├─ ConfirmDialog/
+│  │  ├─ CustomSelect/           # Desplegable accesible con estilos propios
 │  │  ├─ DatePicker/              # Calendario con react-day-picker
 │  │  ├─ DebtorForm/
 │  │  ├─ DebtorRow/

@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Button from '../Button/Button'
+import CustomSelect from '../CustomSelect/CustomSelect'
 import DatePicker from '../DatePicker/DatePicker'
 import { Form, FormActions, FormError, FormField } from '../Form/Form'
 import Modal from '../Modal/Modal'
-import { ArrowDownLeftIcon, ArrowUpRightIcon, ChevronDownIcon } from '../Icons/Icons'
+import { ArrowDownLeftIcon, ArrowUpRightIcon } from '../Icons/Icons'
 import { CURRENCY_SYMBOL } from '../../config'
 import { isValidISODate, todayISO } from '../../utils/date'
 import {
@@ -34,6 +35,14 @@ export default function TransactionForm({
   const [date, setDate] = useState(transaction?.date ?? todayISO())
   const [reason, setReason] = useState(transaction?.reason ?? '')
   const [error, setError] = useState('')
+
+  const debtorOptions = useMemo(
+    () =>
+      requiresDebtor
+        ? debtors.map((debtor) => ({ value: debtor.id, label: debtor.name }))
+        : [],
+    [debtors, requiresDebtor],
+  )
 
   const title = isEdit
     ? 'Editar movimiento'
@@ -104,28 +113,18 @@ export default function TransactionForm({
       <Form className="transaction-form" onSubmit={(event) => handleSubmit(event, close)}>
         {requiresDebtor ? (
           <FormField id="tx-debtor" label="Deudor" required>
-            <div className="select-affix">
-              <select
-                id="tx-debtor"
-                className="field__input select-affix__select"
-                value={debtorId}
-                onChange={(event) => {
-                  setDebtorId(event.target.value)
-                  if (error) setError('')
-                }}
-                data-autofocus
-              >
-                <option value="" disabled>
-                  Selecciona un deudor
-                </option>
-                {debtors.map((debtor) => (
-                  <option key={debtor.id} value={debtor.id}>
-                    {debtor.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDownIcon size={16} className="select-affix__icon" />
-            </div>
+            <CustomSelect
+              id="tx-debtor"
+              value={debtorId}
+              onChange={(nextValue) => {
+                setDebtorId(nextValue)
+                if (error) setError('')
+              }}
+              options={debtorOptions}
+              placeholder="Selecciona un deudor"
+              menuLabel="Deudores"
+              autoFocus
+            />
           </FormField>
         ) : null}
 
