@@ -1,18 +1,57 @@
 /* -------------------------------------------------------------------------- */
-/*  Not found view                                                            */
+/*  Not found (404)                                                           */
 /* -------------------------------------------------------------------------- */
 
-.page--not-found {
-  padding-bottom: calc(40px + env(safe-area-inset-bottom));
+/* Reutiliza el shell y la tarjeta de Login.css; aquí solo los detalles del 404. */
+
+.not-found__card {
+  padding-top: 34px;
+  padding-bottom: 30px;
 }
 
-.page--not-found .empty-state {
-  margin-top: 36px;
+.not-found__chip {
+  margin-bottom: 2px;
+}
+
+.not-found__code {
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 0.86;
+  color: var(--accent);
+}
+
+.not-found__title {
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.not-found__action {
+  text-decoration: none;
+}
+
+@media (max-width: 380px) {
+  .not-found__code {
+    font-size: 80px;
+  }
+
+  .not-found__title {
+    font-size: 17px;
+  }
 }
 
 @media (min-width: 960px) {
-  .page--not-found .empty-state {
-    margin-top: 64px;
-    padding: 56px 24px;
+  .not-found__code {
+    font-size: 118px;
+  }
+
+  .not-found__title {
+    font-size: 21px;
   }
 }

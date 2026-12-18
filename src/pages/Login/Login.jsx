@@ -22,7 +22,7 @@ function readCallbackError() {
   return params.get('error') ? GOOGLE_ERROR_MESSAGE : ''
 }
 
-function Brand() {
+export function Brand() {
   return (
     <header className="login__brand">
       <LogoMark size={54} />
@@ -35,7 +35,7 @@ function Brand() {
 }
 
 /* Figuras geométricas decorativas (puramente visuales). */
-function Decor() {
+export function Decor() {
   return (
     <div className="login-decor" aria-hidden="true">
       <span className="shape shape--pill-tall" />
@@ -51,7 +51,7 @@ function Decor() {
   )
 }
 
-function Shell({ children }) {
+export function Shell({ children }) {
   return (
     <main className="page page--login">
       <Decor />

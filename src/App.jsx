@@ -20,6 +20,17 @@ const APP_TITLE = 'Spot Me · Préstamos personales'
 const HOME_PATH = '/'
 const debtorPath = (id) => `/debtor/${encodeURIComponent(id)}`
 
+// App paths that make sense while signed out: the login gate and debtor deep links.
+const PUBLIC_PATH_PATTERNS = [
+  /^\/$/,
+  /^\/debtor\/[^/]+\/?$/,
+  /^\/deudor\/[^/]+\/?$/,
+]
+
+function isPublicPath(pathname) {
+  return PUBLIC_PATH_PATTERNS.some((pattern) => pattern.test(pathname))
+}
+
 // Keep old hash links working by translating them into React Router paths.
 function LegacyHashRedirect() {
   const location = useLocation()
@@ -110,7 +121,7 @@ function DebtorDetailPage({
   )
 
   if (!debtor) {
-    return <NotFound onBack={goHome} />
+    return <NotFound authenticated onHome={goHome} />
   }
 
   return (
@@ -130,15 +141,11 @@ function DebtorDetailPage({
 function MissingPage() {
   const navigate = useNavigate()
 
-  useEffect(() => {
-    document.title = APP_TITLE
-  }, [])
-
   const goHome = useCallback(() => {
     navigate(HOME_PATH, { replace: true })
   }, [navigate])
 
-  return <NotFound onBack={goHome} />
+  return <NotFound authenticated onHome={goHome} />
 }
 
 // Redirect the old Spanish path to the English route.
@@ -205,7 +212,9 @@ export default function App() {
 
   if (!isConfigured) return <Login status="config-missing" />
   if (isPending) return <Login status="loading" />
-  if (!user) return <Login />
+  if (!user) {
+    return isPublicPath(window.location.pathname) ? <Login /> : <NotFound />
+  }
 
   // Keying by user id remounts the data hook with that account's storage namespace.
   return <AuthenticatedApp key={user.id} userId={user.id} />
