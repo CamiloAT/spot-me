@@ -61,7 +61,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(15, 24, 19, 0.5);
+  background: var(--overlay);
   backdrop-filter: blur(4px);
   animation: fade-in 0.2s ease;
 }

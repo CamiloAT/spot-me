@@ -7,6 +7,25 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="theme-color" content="#173b2f" />
+    <script>
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('spot-me:theme')
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia &&
+                  window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          var root = document.documentElement
+          root.dataset.theme = theme
+          root.style.colorScheme = theme
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f1613' : '#173b2f')
+        } catch (error) {}
+      })()
+    </script>
     <meta
       name="description"
       content="Spot Me: gestiona préstamos personales, abonos y saldos de tus deudores, incluso sin conexión."

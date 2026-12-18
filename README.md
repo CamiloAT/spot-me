@@ -24,6 +24,7 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - **PWA instalable** con manifest, iconos, service worker, precache y aviso de instalación.
 - **Diseño de libreta limpia**: mobile-first, CSS puro, sin librerías de UI.
 - **Interfaz de escritorio**: a partir de `960px` la cabecera de Inicio y la barra superior del detalle quedan a los bordes, mientras el contenido principal se centra con un ancho máximo de `900px`. La búsqueda y los filtros van en una fila, la lista es unificada, la tipografía es más grande y las acciones rápidas quedan en un botón circular abajo a la derecha. El menú de cuenta usa solo un avatar circular. La vista móvil permanece igual.
+- **Tema claro y oscuro**: el menú de cuenta permite alternar el tema con un control sol/luna; la preferencia se guarda en `localStorage` y se aplica al inicio de sesión, al tablero, al detalle y a todos los modales y componentes. El cambio se funde suavemente entre paletas (se desactiva con `prefers-reduced-motion`) y, si no hay preferencia guardada, se usa el tema del sistema.
 - **Tipografía local**: Bebas Neue para títulos y Nunito para texto e interfaz; se incluyen en el bundle y funcionan offline.
 - **Accesibilidad**: modales con foco atrapado, cierre con `Escape`, etiquetas, `aria-live` en errores y foco visible.
 
@@ -211,6 +212,7 @@ Para probar el modo offline, inicia sesión primero, activa **Network → Offlin
 - `src/components/DatePicker/` envuelve `react-day-picker` y `date-fns` para mostrar un calendario en español que trabaja con fechas `YYYY-MM-DD`.
 - Las imágenes y recursos que importa React van en `src/assets/`. Los archivos que necesitan una URL pública (favicon, iconos PWA) permanecen en `public/`.
 - La autenticación vive en `src/auth/` (cliente de Neon y proveedor de sesión), la pantalla de acceso en `src/pages/Login/` y el menú de cuenta en `src/components/UserMenu/`.
+- El tema claro/oscuro vive en `src/theme/ThemeProvider.jsx` y los tokens de color en `src/styles/global.css`; el script inicial de `index.html` aplica el tema antes de pintar para evitar destellos.
 - El código, los nombres de archivos, variables y comentarios están en inglés. Los textos visibles para el usuario están en español.
 
 ## Estructura del proyecto
@@ -269,8 +271,10 @@ spot-me/
 │  │     ├─ NotFound.jsx
 │  │     └─ NotFound.css
 │  ├─ styles/
-│  │  ├─ global.css              # Reset, tokens, tipografía y layout base
+│  │  ├─ global.css              # Reset, tokens claros/oscuros, tipografía y layout base
 │  │  └─ index.css
+│  ├─ theme/
+│  │  └─ ThemeProvider.jsx       # Tema claro/oscuro persistente y sincronizado
 │  ├─ utils/
 │  │  ├─ date.js                 # Fechas locales YYYY-MM-DD sin desfases
 │  │  ├─ format.js               # Moneda, iniciales, búsqueda, saldos

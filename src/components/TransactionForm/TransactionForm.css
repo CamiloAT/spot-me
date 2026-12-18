@@ -37,7 +37,7 @@
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--paper-soft);
+  background: var(--field-bg);
 }
 
 .segmented__option {
@@ -60,19 +60,30 @@
 }
 
 .segmented__option.is-active {
-  background: var(--card);
   box-shadow: var(--shadow-sm);
 }
 
 .segmented__option--loan.is-active {
+  background: var(--segmented-loan-bg);
+  box-shadow: inset 0 0 0 1px var(--segmented-loan-line);
   color: var(--loan);
 }
 
 .segmented__option--payment.is-active {
+  background: var(--segmented-payment-bg);
+  box-shadow: inset 0 0 0 1px var(--segmented-payment-line);
   color: var(--payment);
 }
 
 .segmented__option:focus-within {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.segmented__option--loan:focus-within {
+  outline-color: var(--loan);
+}
+
+.segmented__option--payment:focus-within {
+  outline-color: var(--payment);
 }

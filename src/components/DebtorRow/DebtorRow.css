@@ -84,7 +84,7 @@
 .debtor-row__chevron {
   flex-shrink: 0;
   margin-left: -4px;
-  color: #b3b6ac;
+  color: var(--placeholder);
 }
 
 @media (max-width: 380px) {

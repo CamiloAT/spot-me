@@ -7,7 +7,7 @@
   padding: 44px 18px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-lg);
-  background: rgba(255, 253, 248, 0.55);
+  background: var(--card-wash);
   text-align: center;
 }
 
@@ -19,7 +19,7 @@
   margin: 0 auto 14px;
   border-radius: 18px;
   background: var(--accent-soft);
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .empty-state__title {

@@ -75,6 +75,21 @@ a.profile__contact:hover {
   background: linear-gradient(150deg, #fbf5e7, #f5ead1);
 }
 
+:root[data-theme='dark'] .balance-panel {
+  border-color: var(--line);
+  background: linear-gradient(150deg, #1b2520, #141d19);
+}
+
+:root[data-theme='dark'] .balance-panel--settled {
+  border-color: #2d5b49;
+  background: linear-gradient(150deg, #172d24, #12251d);
+}
+
+:root[data-theme='dark'] .balance-panel--credit {
+  border-color: #5c4a23;
+  background: linear-gradient(150deg, #2d2717, #261f11);
+}
+
 .balance-panel__top {
   display: flex;
   align-items: center;
@@ -103,7 +118,7 @@ a.profile__contact:hover {
 }
 
 .balance-panel--settled .balance-panel__amount {
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .balance-panel--credit .balance-panel__amount {

@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useAuth } from '../../auth/AuthProvider'
+import { useTheme } from '../../theme/ThemeProvider'
 import { getInitials } from '../../utils/format'
-import { AlertTriangleIcon, LogOutIcon } from '../Icons/Icons'
+import { AlertTriangleIcon, LogOutIcon, MoonIcon, SunIcon } from '../Icons/Icons'
 import './UserMenu.css'
 
 const SIGN_OUT_ERROR = 'No se pudo cerrar la sesión. Inténtalo de nuevo.'
 
 export default function UserMenu() {
   const { user, signOut } = useAuth()
+  const { isDark, setTheme } = useTheme()
   const [open, setOpen] = useState(false)
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [error, setError] = useState('')
@@ -29,7 +31,11 @@ export default function UserMenu() {
     if (!open) return undefined
 
     const panel = panelRef.current
-    panel?.querySelector('[role="menuitem"]')?.focus({ preventScroll: true })
+    panel
+      ?.querySelector(
+        '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]',
+      )
+      ?.focus({ preventScroll: true })
 
     const handlePointerDown = (event) => {
       if (!rootRef.current?.contains(event.target)) {
@@ -133,6 +139,40 @@ export default function UserMenu() {
               <span>{error}</span>
             </p>
           ) : null}
+
+          <div className="user-menu__theme">
+            <span className="user-menu__theme-label" id={`${menuId}-theme`}>
+              Tema
+            </span>
+            <div
+              className="user-menu__theme-toggle"
+              role="group"
+              aria-labelledby={`${menuId}-theme`}
+            >
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked={!isDark}
+                aria-label="Modo claro"
+                className={`user-menu__theme-option${!isDark ? ' is-active' : ''}`}
+                onClick={() => setTheme('light')}
+              >
+                <SunIcon size={16} />
+              </button>
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked={isDark}
+                aria-label="Modo oscuro"
+                className={`user-menu__theme-option${isDark ? ' is-active' : ''}`}
+                onClick={() => setTheme('dark')}
+              >
+                <MoonIcon size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div className="user-menu__divider" role="none" />
 
           <button
             type="button"

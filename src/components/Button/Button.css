@@ -25,23 +25,23 @@
 }
 
 .btn--primary {
-  background: var(--ink-strong);
-  color: #f8f2e4;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
   box-shadow: 0 12px 24px -18px rgba(18, 32, 25, 0.9);
 }
 
 .btn--primary:hover {
-  background: var(--accent-dark);
+  background: var(--primary-bg-hover);
 }
 
 .btn--payment {
-  border-color: #c6dccd;
+  border-color: var(--accent-line);
   background: var(--accent-soft);
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .btn--payment:hover {
-  background: #d3e7da;
+  background: var(--accent-soft-hover);
 }
 
 .btn--ghost {
@@ -64,7 +64,7 @@
 
 .btn--google:hover {
   border-color: var(--line-strong);
-  background: #ffffff;
+  background: var(--field-bg-focus);
 }
 
 .btn:disabled {
@@ -75,11 +75,11 @@
 
 .btn--danger {
   background: var(--danger);
-  color: #ffffff;
+  color: var(--danger-ink);
 }
 
 .btn--danger:hover {
-  background: #992f27;
+  background: var(--danger-hover);
 }
 
 .btn--small {

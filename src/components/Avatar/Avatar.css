@@ -52,6 +52,31 @@
   color: #5f4766;
 }
 
+:root[data-theme='dark'] .avatar--tone-1 {
+  background: #1f382b;
+  color: #9bd9b4;
+}
+
+:root[data-theme='dark'] .avatar--tone-2 {
+  background: #3d251e;
+  color: #edb49f;
+}
+
+:root[data-theme='dark'] .avatar--tone-3 {
+  background: #3b3118;
+  color: #e8c878;
+}
+
+:root[data-theme='dark'] .avatar--tone-4 {
+  background: #1c303b;
+  color: #9bc9df;
+}
+
+:root[data-theme='dark'] .avatar--tone-5 {
+  background: #33263a;
+  color: #d2b0df;
+}
+
 @media (max-width: 380px) {
   .avatar--md {
     width: 40px;

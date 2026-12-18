@@ -38,21 +38,21 @@
   padding: 11px 13px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: #fffdf9;
+  background: var(--field-bg);
   color: var(--ink);
   font-size: 15px;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
 .field__input::placeholder {
-  color: #a8aa9f;
+  color: var(--placeholder);
 }
 
 .field__input:focus {
   outline: none;
   border-color: var(--accent);
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(31, 107, 80, 0.12);
+  background: var(--field-bg-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .field__input--textarea {
@@ -100,7 +100,7 @@ input[type='number'] {
 
 .form__error {
   padding: 9px 11px;
-  border: 1px solid #f1cdc7;
+  border: 1px solid var(--danger-line);
   border-radius: 10px;
   background: var(--danger-soft);
   color: var(--danger);

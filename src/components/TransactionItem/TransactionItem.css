@@ -72,7 +72,7 @@
 }
 
 .tx__reason--empty {
-  color: #a2a69c;
+  color: var(--placeholder);
   font-style: italic;
 }
 

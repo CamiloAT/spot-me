@@ -193,13 +193,13 @@
 }
 
 .search__input::placeholder {
-  color: #9d9f93;
+  color: var(--placeholder);
 }
 
 .search__input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(31, 107, 80, 0.12);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .search__clear {
@@ -251,21 +251,21 @@
 .chip__count {
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(28, 42, 36, 0.07);
+  background: var(--paper-soft);
   color: var(--muted);
   font-size: 10.5px;
   font-weight: 700;
 }
 
 .chip--active {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  border-color: var(--chip-active-border);
+  background: var(--chip-active-bg);
+  color: var(--chip-active-ink);
 }
 
 .chip--active .chip__count {
-  background: rgba(255, 255, 255, 0.14);
-  color: #f6efe1;
+  background: var(--chip-active-count-bg);
+  color: var(--chip-active-count-ink);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -285,7 +285,7 @@
   justify-content: center;
   gap: 6px;
   margin-top: 34px;
-  color: #92968b;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.5;
   text-align: center;
@@ -305,6 +305,13 @@
   .total-card {
     padding: 18px;
   }
+}
+
+:root[data-theme='dark'] .total-card {
+  border: 1px solid rgba(143, 230, 192, 0.14);
+  box-shadow:
+    0 26px 44px -30px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 /* -------------------------------------------------------------------------- */

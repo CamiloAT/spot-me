@@ -18,8 +18,8 @@
 
 .datepicker__trigger--open {
   border-color: var(--accent);
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(31, 107, 80, 0.12);
+  background: var(--field-bg-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .datepicker__value {
@@ -30,7 +30,7 @@
 }
 
 .datepicker__placeholder {
-  color: #a8aa9f;
+  color: var(--placeholder);
 }
 
 .datepicker__icon {
@@ -107,15 +107,17 @@
 
 .datepicker__popup .rdp-selected .rdp-day_button {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .datepicker__popup .rdp-day_button:hover {
   background: var(--accent-soft);
+  color: var(--accent-ink);
 }
 
 .datepicker__popup .rdp-selected .rdp-day_button:hover {
-  background: var(--accent-dark);
+  background: var(--accent-hover);
+  color: var(--on-accent);
 }
 
 .datepicker__popup .rdp-button_previous,

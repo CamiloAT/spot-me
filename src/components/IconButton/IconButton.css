@@ -66,6 +66,21 @@
   color: var(--muted);
 }
 
+:root[data-theme='dark'] .icon-button {
+  --icon-fill: rgba(240, 236, 223, 0.1);
+  --icon-hover-ink: var(--ink);
+}
+
+:root[data-theme='dark'] .icon-button--edit {
+  --icon-fill: rgba(120, 180, 220, 0.16);
+  --icon-hover-ink: #9ccbe8;
+}
+
+:root[data-theme='dark'] .icon-button--danger {
+  --icon-fill: rgba(240, 120, 105, 0.16);
+  --icon-hover-ink: #ff9f93;
+}
+
 @media (max-width: 380px) {
   .icon-button--sm {
     width: 30px;

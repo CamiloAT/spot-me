@@ -22,7 +22,7 @@
 
 .badge--settled {
   background: var(--accent-soft);
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .badge--credit {
