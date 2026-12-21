@@ -7,6 +7,9 @@ import './Modal.css'
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+// Open modals in mounting order; only the topmost one reacts to keyboard/focus.
+const openModals = []
+
 /**
  * Accessible modal: bottom sheet on mobile and centered window on desktop.
  * Locks body scroll, closes with Escape or the backdrop, and traps focus.
@@ -53,6 +56,8 @@ export default function Modal({ title, subtitle, onClose, children, size = 'md' 
     const panel = panelRef.current
     if (!panel) return undefined
 
+    openModals.push(panel)
+
     const preferred = panel.querySelector('[data-autofocus]')
     const firstField = panel.querySelector(
       'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])',
@@ -61,6 +66,9 @@ export default function Modal({ title, subtitle, onClose, children, size = 'md' 
     target?.focus({ preventScroll: true })
 
     const handleKeyDown = (event) => {
+      // A nested modal (e.g. avatar picker inside debtor form) owns the keyboard.
+      if (openModals[openModals.length - 1] !== panel) return
+
       if (event.key === 'Escape') {
         event.preventDefault()
         requestClose()
@@ -95,6 +103,8 @@ export default function Modal({ title, subtitle, onClose, children, size = 'md' 
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
+      const index = openModals.indexOf(panel)
+      if (index !== -1) openModals.splice(index, 1)
       previousActive?.focus?.({ preventScroll: true })
     }
   }, [requestClose])

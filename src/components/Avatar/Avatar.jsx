@@ -1,4 +1,5 @@
 import { getInitials } from '../../utils/format'
+import { getAvatarPreset } from '../../utils/avatars'
 import './Avatar.css'
 
 function getTone(name) {
@@ -10,7 +11,20 @@ function getTone(name) {
   return hash + 1
 }
 
-export default function Avatar({ name, size = 'md' }) {
+export default function Avatar({ name, avatar = '', size = 'md' }) {
+  const preset = getAvatarPreset(avatar)
+
+  if (preset) {
+    return (
+      <span
+        className={`avatar avatar--${size} avatar--photo`}
+        aria-hidden="true"
+      >
+        <img className="avatar__img" src={preset.src} alt="" draggable="false" />
+      </span>
+    )
+  }
+
   return (
     <span
       className={`avatar avatar--${size} avatar--tone-${getTone(name)}`}

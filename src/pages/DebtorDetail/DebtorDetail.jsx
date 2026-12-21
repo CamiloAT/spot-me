@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import Avatar from '../../components/Avatar/Avatar'
+import AvatarPicker from '../../components/AvatarPicker/AvatarPicker'
 import Badge from '../../components/Badge/Badge'
 import Button from '../../components/Button/Button'
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog'
@@ -12,6 +13,7 @@ import TransactionItem from '../../components/TransactionItem/TransactionItem'
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  CameraIcon,
   CheckIcon,
   NoteIcon,
   PencilIcon,
@@ -34,6 +36,7 @@ export default function DebtorDetail({
 }) {
   const [transactionModal, setTransactionModal] = useState(null)
   const [editingDebtor, setEditingDebtor] = useState(false)
+  const [photoPickerOpen, setPhotoPickerOpen] = useState(false)
   const [confirm, setConfirm] = useState(null)
 
   const balance = getDebtorBalance(debtor)
@@ -119,7 +122,17 @@ export default function DebtorDetail({
       <div className="detail-layout">
         <aside className="detail-sidebar">
           <section className="profile">
-            <Avatar name={debtor.name} size="lg" />
+            <button
+              type="button"
+              className="profile__avatar"
+              onClick={() => setPhotoPickerOpen(true)}
+              aria-label="Cambiar foto de perfil"
+            >
+              <Avatar name={debtor.name} avatar={debtor.avatar} size="lg" />
+              <span className="profile__avatar-badge" aria-hidden="true">
+                <CameraIcon size={13} />
+              </span>
+            </button>
             <div className="profile__info">
               <h1 className="profile__name">{debtor.name}</h1>
               {debtor.phone ? (
@@ -234,6 +247,15 @@ export default function DebtorDetail({
           debtor={debtor}
           onSubmit={handleEditDebtor}
           onClose={() => setEditingDebtor(false)}
+        />
+      ) : null}
+
+      {photoPickerOpen ? (
+        <AvatarPicker
+          name={debtor.name}
+          selected={debtor.avatar}
+          onSelect={(avatar) => onUpdateDebtor(debtor.id, { avatar })}
+          onClose={() => setPhotoPickerOpen(false)}
         />
       ) : null}
 

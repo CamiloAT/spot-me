@@ -5,6 +5,7 @@ import {
   USER_STORAGE_PREFIX,
 } from '../config'
 import { isValidISODate, todayISO } from '../utils/date'
+import { normalizeAvatarId } from '../utils/avatars'
 import { roundMoney } from '../utils/format'
 import { createId } from '../utils/id'
 
@@ -54,6 +55,7 @@ function normalizeDebtor(raw) {
     name,
     phone: cleanText(raw.phone, MAX_PHONE_LENGTH),
     note: cleanText(raw.note, MAX_NOTE_LENGTH),
+    avatar: normalizeAvatarId(raw.avatar),
     createdAt: isValidTimestamp(raw.createdAt)
       ? raw.createdAt
       : new Date().toISOString(),
@@ -229,7 +231,7 @@ export function useDebtors(userId) {
     return () => window.removeEventListener('storage', handleStorage)
   }, [storageKey])
 
-  const addDebtor = useCallback(({ name, phone = '', note = '' }) => {
+  const addDebtor = useCallback(({ name, phone = '', note = '', avatar = '' }) => {
     const cleanName = cleanText(name, MAX_NAME_LENGTH)
     if (!cleanName) throw new Error('El nombre del deudor es obligatorio.')
 
@@ -238,6 +240,7 @@ export function useDebtors(userId) {
       name: cleanName,
       phone: cleanText(phone, MAX_PHONE_LENGTH),
       note: cleanText(note, MAX_NOTE_LENGTH),
+      avatar: normalizeAvatarId(avatar),
       createdAt: new Date().toISOString(),
       transactions: [],
     }
@@ -263,6 +266,10 @@ export function useDebtors(userId) {
             patch.note === undefined
               ? debtor.note
               : cleanText(patch.note, MAX_NOTE_LENGTH),
+          avatar:
+            patch.avatar === undefined
+              ? debtor.avatar
+              : normalizeAvatarId(patch.avatar),
         }
       }),
     )

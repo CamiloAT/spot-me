@@ -25,6 +25,7 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - **Diseño de libreta limpia**: mobile-first, CSS puro, sin librerías de UI.
 - **Interfaz de escritorio**: a partir de `960px` la cabecera de Inicio y la barra superior del detalle quedan a los bordes, mientras el contenido principal se centra con un ancho máximo de `900px`. La búsqueda y los filtros van en una fila, la lista es unificada, la tipografía es más grande y las acciones rápidas quedan en un botón circular abajo a la derecha. El menú de cuenta usa solo un avatar circular. La vista móvil permanece igual.
 - **Tema claro y oscuro**: el menú de cuenta permite alternar el tema con un control sol/luna; la preferencia se guarda en `localStorage` y se aplica al inicio de sesión, al tablero, al detalle y a todos los modales y componentes. El cambio se funde suavemente entre paletas (se desactiva con `prefers-reduced-motion`) y, si no hay preferencia guardada, se usa el tema del sistema.
+- **Fotos de perfil**: cada deudor puede usar las iniciales de su nombre o una de las 10 ilustraciones de `src/assets/images/`. Al crear un deudor hay un apartado «Foto de perfil» con modal selector; al editar, se pulsa el avatar y aparece el botón «Cambiar foto de perfil»; en el detalle también se puede pulsar el avatar para cambiarla al instante. Las imágenes quedan precargadas por el service worker para funcionar sin conexión.
 - **Tipografía local**: Bebas Neue para títulos y Nunito para texto e interfaz; se incluyen en el bundle y funcionan offline.
 - **Accesibilidad**: modales con foco atrapado, cierre con `Escape`, etiquetas, `aria-live` en errores y foco visible.
 
@@ -228,7 +229,9 @@ spot-me/
 │     └─ apple-touch-icon.png
 ├─ docs/                         # Capturas para la documentación
 ├─ src/
-│  ├─ assets/                    # Imágenes y recursos importados por React
+│  ├─ assets/
+│  │  └─ images/                  # 10 ilustraciones: smile, penguin, heart, sunglasses,
+│  │                              # piggy-bank, cat, plant, rocket, coffee, rabbit (.webp)
 │  ├─ auth/
 │  │  ├─ authClient.js           # Cliente @neon/auth y validación de la URL
 │  │  └─ AuthProvider.jsx        # Sesión, login con Google y cierre de sesión
@@ -236,7 +239,8 @@ spot-me/
 │  │  ├─ AppAlert/
 │  │  │  ├─ AppAlert.jsx
 │  │  │  └─ AppAlert.css
-│  │  ├─ Avatar/
+│  │  ├─ Avatar/                  # Iniciales o foto de perfil
+│  │  ├─ AvatarPicker/            # Modal para elegir foto de perfil
 │  │  ├─ Badge/
 │  │  ├─ Button/
 │  │  ├─ ConfirmDialog/
@@ -276,6 +280,7 @@ spot-me/
 │  ├─ theme/
 │  │  └─ ThemeProvider.jsx       # Tema claro/oscuro persistente y sincronizado
 │  ├─ utils/
+│  │  ├─ avatars.js               # Presets de fotos de perfil y validación del id
 │  │  ├─ date.js                 # Fechas locales YYYY-MM-DD sin desfases
 │  │  ├─ format.js               # Moneda, iniciales, búsqueda, saldos
 │  │  └─ id.js                   # UUID con fallback
@@ -298,6 +303,7 @@ spot-me/
     "name": "Camila Torres",
     "phone": "300 123 4567",
     "note": "Compañera de trabajo, paga quincenal",
+    "avatar": "penguin",
     "createdAt": "2026-12-01T15:20:00.000Z",
     "transactions": [
       {
@@ -325,6 +331,7 @@ spot-me/
 - `amount`: número redondeado a centavos.
 - `date`: `YYYY-MM-DD` en hora local. La vista de detalle ordena por fecha descendente y agrupa por mes.
 - `reason`: opcional tanto para préstamos como para devoluciones.
+- `avatar`: `''` o ausente usa las iniciales; o uno de `smile`, `penguin`, `heart`, `sunglasses`, `piggy-bank`, `cat`, `plant`, `rocket`, `coffee`, `rabbit`.
 - El saldo es **suma de préstamos − suma de devoluciones**. Un saldo negativo se muestra como **A favor** del deudor.
 
 Los datos se guardan en `localStorage` con una clave por cuenta:

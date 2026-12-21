@@ -6,3 +6,106 @@
  * DebtorForm reuses the shared <Form>, <FormField>, <FormActions> and <Button>
  * primitives. Add debtor-specific overrides in this file as the form grows.
  */
+
+/* Edit mode: avatar trigger + revealable "Cambiar foto de perfil" button. */
+.debtor-form__photo-edit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.debtor-form__avatar-button {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.debtor-form__avatar-button .avatar {
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.debtor-form__avatar-button:hover .avatar {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+
+.debtor-form__avatar-button:active .avatar {
+  transform: scale(0.97);
+}
+
+.debtor-form__avatar-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+.debtor-form__change-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background 0.16s ease;
+}
+
+.debtor-form__change-photo:hover {
+  background: var(--accent-soft-hover);
+}
+
+/* Create mode: profile picture section. */
+.debtor-form__photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-muted);
+}
+
+.debtor-form__photo-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.debtor-form__photo-value {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.debtor-form__photo-hint {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.debtor-form__photo .btn {
+  flex-shrink: 0;
+}

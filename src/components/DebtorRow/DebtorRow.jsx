@@ -24,7 +24,7 @@ export default function DebtorRow({ debtor, balance, onOpen }) {
           balance,
         )}`}
       >
-        <Avatar name={debtor.name} />
+        <Avatar name={debtor.name} avatar={debtor.avatar} />
         <span className="debtor-row__content">
           <span className="debtor-row__name">{debtor.name}</span>
           <span className="debtor-row__meta">{meta}</span>
