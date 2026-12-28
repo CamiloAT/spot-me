@@ -187,7 +187,7 @@ export default function Login({ status = 'login' }) {
 
         <p className="login__note">
           <LockIcon size={13} />
-          <span>Tus deudores se guardan en la nube de Neon y se sincronizan entre tus dispositivos.</span>
+          <span>Tus deudores se guardan en la nube y se sincronizan entre tus dispositivos.</span>
         </p>
       </section>
 
