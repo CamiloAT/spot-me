@@ -71,6 +71,24 @@ npm run dev
 
 Abre la URL que muestra Vite (por defecto `http://localhost:5173`).
 
+## Despliegue en Vercel
+
+El repositorio incluye `vercel.json` con la reescritura SPA para que rutas como `/debtor/:id` funcionen al recargar o abrir un enlace directo, y con `Cache-Control` de revalidación para `sw.js`.
+
+1. Sube el proyecto a GitHub e impórtalo en [Vercel](https://vercel.com/new). Vercel detecta Vite y usa `npm run build` con salida en `dist`.
+2. En **Project Settings → Environment Variables**, agrega para **Production** (y **Preview** si aplica):
+   - `VITE_NEON_AUTH_URL`
+   - `VITE_NEON_DATA_API_URL`
+
+   Son las mismas URLs públicas de tu rama de Neon. Vite las incrusta en el build, así que después de cambiarlas hay que hacer **Redeploy**.
+3. En Neon Console → tu rama → **Auth → Configuration → Domains**, agrega el dominio de Vercel con protocolo y sin barra final: `https://tu-proyecto.vercel.app` (y tu dominio propio si lo agregas). Sin ese dominio en la lista, el login redirige con error o responde `INVALID_ORIGIN`.
+4. Opcional pero recomendado: en **Postgres database → Data API → Settings → Advanced settings → CORS allowed origins**, agrega `https://tu-proyecto.vercel.app` para limitar el acceso a tu dominio.
+5. Para producción con Google OAuth propio (las claves compartidas de Neon son solo para desarrollo):
+   - En Google Cloud Console → **Google Auth Platform → Clients** (o **APIs & Services → Credentials**), edita tu cliente OAuth Web y agrega en **Authorized redirect URIs** exactamente `{VITE_NEON_AUTH_URL}/callback/google` (la URL de Neon Auth, no la de Vercel). En **Authorized JavaScript origins** agrega `https://tu-proyecto.vercel.app` y el origen de tu Auth Base URL si Google lo solicita.
+   - En Neon Console → tu rama → **Auth → OAuth providers**, reemplaza Google (claves compartidas) por tus credenciales: Client ID y Client Secret.
+   - En la pantalla de consentimiento de Google, agrega tu dominio en **Authorized domains** y publica la app si la usarán usuarios fuera de tu lista de pruebas.
+6. Abre `https://tu-proyecto.vercel.app`, inicia sesión con Google, crea un deudor y comprueba que aparece en otro dispositivo con la misma cuenta. Vercel ya sirve la app por HTTPS, necesario para el service worker y OAuth.
+
 ## Base de datos en Neon (Data API)
 
 La app habla directamente con Neon desde el navegador mediante `@neon/neon-js` y la Data API (PostgREST + JWT de Neon Auth). No hay backend propio: la seguridad depende de RLS y de los permisos de Postgres.
