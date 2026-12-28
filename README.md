@@ -4,11 +4,6 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 
 > Cuentas claras, sin enredos.
 
-<p align="center">
-  <img src="docs/dashboard.png" alt="Dashboard de deudores de Spot Me" width="320" />
-  <img src="docs/detail.png" alt="Detalle de un deudor con historial de movimientos" width="320" />
-</p>
-
 ## Características
 
 - **Balance total** de todo lo que te deben y **saldo individual** calculado en tiempo real.
@@ -48,7 +43,7 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - Node.js **22.12+**
 - npm 10+
 - Un proyecto de **Neon** (Postgres 18 o anterior) con Managed Better Auth y la **Data API** habilitados en una rama (solo regiones AWS; no compatible con IP Allow ni Private Networking)
-- La tabla `public.debtors` con RLS creada con `docs/neon-schema.sql`
+- La tabla `public.debtors` con RLS creada con `src/database/neon-schema.sql`
 - Una app de Google OAuth (para producción; en desarrollo se pueden usar las credenciales compartidas de Neon)
 
 ## Puesta en marcha
@@ -63,7 +58,7 @@ Completa en `.env.local`:
 - `VITE_NEON_AUTH_URL` con la **Auth Base URL** de tu rama de Neon.
 - `VITE_NEON_DATA_API_URL` con la **API URL** de la Data API de tu rama. Si solo defines la de Auth y sigue el formato estándar `https://ep-xxxx.neonauth.<región>.aws.neon.tech/neondb/auth`, la app deduce la de Data API automáticamente.
 
-Antes de probar la app, habilita la Data API y ejecuta `docs/neon-schema.sql` (ver [Base de datos en Neon (Data API)](#base-de-datos-en-neon-data-api) y [Autenticación con Neon y Google](#autenticación-con-neon-y-google)). Sin las variables la app muestra una pantalla de configuración pendiente en lugar del login.
+Antes de probar la app, habilita la Data API y ejecuta `src/database/neon-schema.sql` (ver [Base de datos en Neon (Data API)](#base-de-datos-en-neon-data-api) y [Autenticación con Neon y Google](#autenticación-con-neon-y-google)). Sin las variables la app muestra una pantalla de configuración pendiente en lugar del login.
 
 ```bash
 npm run dev
@@ -111,7 +106,7 @@ La app habla directamente con Neon desde el navegador mediante `@neon/neon-js` y
 ### 2. Crear la tabla, RLS y permisos
 
 1. En Neon Console abre **SQL Editor** sobre la misma rama.
-2. Copia y ejecuta el contenido completo de [`docs/neon-schema.sql`](docs/neon-schema.sql). El script:
+2. Copia y ejecuta el contenido completo de [`src/database/neon-schema.sql`](src/database/neon-schema.sql). El script:
    - crea `public.debtors` con una fila por deudor y los movimientos en `transactions jsonb`;
    - crea un índice por `user_id` y fecha;
    - activa Row Level Security con la política `manage_own_debtors` (`auth.user_id() = user_id`);
@@ -255,8 +250,8 @@ Las claves compartidas de Google no deben usarse con usuarios reales. Para produ
 | Google dice que la app no está verificada o bloquea el acceso | Pantalla de consentimiento en Testing o sin publicar | Añade usuarios de prueba o publica/verifica la consent screen |
 | Google vuelve a la app pero no inicia sesión | El origen de `callbackURL` no está en dominios confiables, cookies bloqueadas o URL de otra rama | Revisa dominios confiables y que `VITE_NEON_AUTH_URL` sea la URL de la rama correcta |
 | «No se pudo conectar con el servicio de autenticación» | URL incorrecta, sin conexión, proyecto con IP Allow/Private Networking o región no AWS | Revisa la URL y los requisitos de disponibilidad |
-| «La tabla `debtors` no está disponible en Neon» | No se ejecutó el SQL, la rama es otra o la caché de esquema está desactualizada | Ejecuta `docs/neon-schema.sql` en la rama correcta y pulsa **Refresh schema cache** en **Postgres database → Data API** |
-| «No tienes permiso para acceder a la tabla `debtors`» | Faltan permisos para `authenticated`, RLS mal configurado o la Data API no usa Neon Auth | Vuelve a ejecutar `docs/neon-schema.sql`, revisa que **Use Neon Auth** esté activo y que la política `manage_own_debtors` exista |
+| «La tabla `debtors` no está disponible en Neon» | No se ejecutó el SQL, la rama es otra o la caché de esquema está desactualizada | Ejecuta `src/database/neon-schema.sql` en la rama correcta y pulsa **Refresh schema cache** en **Postgres database → Data API** |
+| «No tienes permiso para acceder a la tabla `debtors`» | Faltan permisos para `authenticated`, RLS mal configurado o la Data API no usa Neon Auth | Vuelve a ejecutar `src/database/neon-schema.sql`, revisa que **Use Neon Auth** esté activo y que la política `manage_own_debtors` exista |
 | «No se pudo conectar con la nube de Neon» | Data API desactivada, `VITE_NEON_DATA_API_URL` incorrecta, sin internet o CORS bloqueado | Revisa **Postgres database → Data API**, la API URL de la rama y la conexión; en producción, permite el origen en la configuración de CORS de la Data API |
 | «Tu sesión expiró o no es válida» | El JWT venció (≈15 min) o la sesión se invalidó | Cierra sesión y vuelve a entrar con Google |
 | Un usuario no ve sus deudores | Está entrando con otra cuenta de Google, la Data API apunta a otra rama o RLS no devuelve filas | Usa la cuenta original, revisa que las URLs sean de la misma rama y que `user_id` de las filas coincida con `auth.user_id()` |
@@ -296,7 +291,7 @@ El service worker mantiene el shell de la app en caché, pero la libreta se lee 
 - `src/components/Button/` e `src/components/IconButton/` centralizan los botones y sus variantes.
 - `src/components/DatePicker/` envuelve `react-day-picker` y `date-fns` para mostrar un calendario en español que trabaja con fechas `YYYY-MM-DD`.
 - Las imágenes y recursos que importa React van en `src/assets/`. Los archivos que necesitan una URL pública (favicon, iconos PWA) permanecen en `public/`.
-- La autenticación y el cliente de Neon viven en `src/auth/` (cliente `@neon/neon-js` y proveedor de sesión), el acceso a la Data API en `src/data/debtorApi.js`, la normalización del modelo en `src/utils/debtors.js`, la pantalla de acceso en `src/pages/Login/` y el menú de cuenta en `src/components/UserMenu/`.
+- La autenticación y el cliente de Neon viven en `src/auth/` (cliente `@neon/neon-js` y proveedor de sesión), el esquema SQL de la base en `src/database/neon-schema.sql`, el acceso a la Data API en `src/data/debtorApi.js`, la normalización del modelo en `src/utils/debtors.js`, la pantalla de acceso en `src/pages/Login/` y el menú de cuenta en `src/components/UserMenu/`.
 - El tema claro/oscuro vive en `src/theme/ThemeProvider.jsx` y los tokens de color en `src/styles/global.css`; el script inicial de `index.html` aplica el tema antes de pintar para evitar destellos.
 - El código, los nombres de archivos, variables y comentarios están en inglés. Los textos visibles para el usuario están en español.
 
@@ -311,7 +306,6 @@ spot-me/
 │     ├─ icon-512.png
 │     ├─ icon-maskable-512.png
 │     └─ apple-touch-icon.png
-├─ docs/                         # Capturas y neon-schema.sql (tabla + RLS + permisos)
 ├─ src/
 │  ├─ assets/
 │  │  └─ images/                  # 10 ilustraciones: smile, penguin, heart, sunglasses,
@@ -319,6 +313,8 @@ spot-me/
 │  ├─ auth/
 │  │  ├─ authClient.js           # Cliente @neon/neon-js (Auth + Data API) y URLs
 │  │  └─ AuthProvider.jsx        # Sesión, login con Google y cierre de sesión
+│  ├─ database/
+│  │  └─ neon-schema.sql         # Tabla public.debtors + índice + RLS + permisos
 │  ├─ components/
 │  │  ├─ AppAlert/
 │  │  │  ├─ AppAlert.jsx
@@ -489,7 +485,7 @@ export const LOCALE = 'es-CO'
 ```
 
 - Cambia `CURRENCY_SYMBOL` y `LOCALE` si usas otra moneda o formato numérico.
-- Las URLs de Neon no van en `src/config.js`: se definen con `VITE_NEON_AUTH_URL` y `VITE_NEON_DATA_API_URL` en `.env.local` (y en el entorno del hosting para producción). Si cambias el esquema de la base, actualiza también `docs/neon-schema.sql` y pulsa **Refresh schema cache** en la consola de Neon.
+- Las URLs de Neon no van en `src/config.js`: se definen con `VITE_NEON_AUTH_URL` y `VITE_NEON_DATA_API_URL` en `.env.local` (y en el entorno del hosting para producción). Si cambias el esquema de la base, actualiza también `src/database/neon-schema.sql` y pulsa **Refresh schema cache** en la consola de Neon.
 - Para renombrar la app en la PWA, actualiza también `name` y `short_name` en `vite.config.js` y los textos de `index.html`. Para los mensajes de autenticación, cambia **Application Name** en **Settings → Better Auth** de Neon.
 
 Los colores, radios y tipografías están definidos como variables CSS en `src/styles/global.css`. Usa `--font-display` para títulos (Bebas Neue) y `--font-body` para el resto (Nunito).

@@ -42,7 +42,7 @@ function toCloudError(error, fallbackMessage) {
     /could not find the table|relation .* does not exist|schema cache/i.test(lower)
   ) {
     return new CloudError(
-      'La tabla «debtors» no está disponible en Neon. Ejecuta el SQL de docs/neon-schema.sql y pulsa «Refresh schema cache» en la consola de Neon.',
+      'La tabla «debtors» no está disponible en Neon. Ejecuta el SQL de src/database/neon-schema.sql y pulsa «Refresh schema cache» en la consola de Neon.',
     )
   }
 
@@ -52,7 +52,7 @@ function toCloudError(error, fallbackMessage) {
     /could not find the .* column/i.test(lower)
   ) {
     return new CloudError(
-      'El esquema de la tabla «debtors» está desactualizado. Revisa docs/neon-schema.sql y pulsa «Refresh schema cache» en la consola de Neon.',
+      'El esquema de la tabla «debtors» está desactualizado. Revisa src/database/neon-schema.sql y pulsa «Refresh schema cache» en la consola de Neon.',
     )
   }
 
@@ -62,7 +62,7 @@ function toCloudError(error, fallbackMessage) {
     /permission denied|row-level security|violates row-level/i.test(lower)
   ) {
     return new CloudError(
-      'No tienes permiso para acceder a la tabla «debtors». Revisa las políticas RLS y los permisos del rol authenticated en docs/neon-schema.sql.',
+      'No tienes permiso para acceder a la tabla «debtors». Revisa las políticas RLS y los permisos del rol authenticated en src/database/neon-schema.sql.',
     )
   }
 
