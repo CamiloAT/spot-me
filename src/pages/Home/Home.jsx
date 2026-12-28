@@ -5,6 +5,7 @@ import DebtorRow from '../../components/DebtorRow/DebtorRow'
 import EmptyState from '../../components/EmptyState/EmptyState'
 import InstallPrompt from '../../components/InstallPrompt/InstallPrompt'
 import QuickActions from '../../components/QuickActions/QuickActions'
+import { HomeListSkeleton, TotalCardSkeleton } from '../../components/Skeletons/Skeletons'
 import TransactionForm from '../../components/TransactionForm/TransactionForm'
 import UserMenu from '../../components/UserMenu/UserMenu'
 import {
@@ -149,33 +150,41 @@ export default function Home({
       </header>
 
       <aside className="home-sidebar">
-        <section className="total-card" aria-label={totalLabel}>
+        <section
+          className="total-card"
+          aria-label={showLoading ? 'Cargando total' : totalLabel}
+          aria-busy={showLoading || undefined}
+        >
           <span className="total-card__ring total-card__ring--one" aria-hidden="true" />
           <span className="total-card__ring total-card__ring--two" aria-hidden="true" />
-          <div className="total-card__top">
-            <p className="total-card__label">
-              {dataReady ? totalLabel : 'Total por cobrar'}
-            </p>
-            {hasDebtors ? (
-              <span className="total-card__badge">
-                {pendingCount} pendiente{pendingCount === 1 ? '' : 's'}
-              </span>
-            ) : null}
-          </div>
-          <p className="total-card__amount">
-            {dataReady ? formatMoney(totalBalance) : '—'}
-          </p>
-          <p className="total-card__hint">
-            {showLoading
-              ? 'Cargando tus deudores desde la nube…'
-              : showLoadError
-                ? 'No se pudieron cargar tus datos.'
-                : hasDebtors
-                  ? `${debtors.length} deudor${debtors.length === 1 ? '' : 'es'} en tu libreta${
-                      settledCount ? ` · ${settledCount} al día` : ''
-                    }${creditCount ? ` · ${creditCount} a favor` : ''}`
-                  : 'Agrega a tu primer deudor y empieza a llevar la cuenta.'}
-          </p>
+          {showLoading ? (
+            <TotalCardSkeleton />
+          ) : (
+            <>
+              <div className="total-card__top">
+                <p className="total-card__label">
+                  {dataReady ? totalLabel : 'Total por cobrar'}
+                </p>
+                {hasDebtors ? (
+                  <span className="total-card__badge">
+                    {pendingCount} pendiente{pendingCount === 1 ? '' : 's'}
+                  </span>
+                ) : null}
+              </div>
+              <p className="total-card__amount">
+                {dataReady ? formatMoney(totalBalance) : '—'}
+              </p>
+              <p className="total-card__hint">
+                {showLoadError
+                  ? 'No se pudieron cargar tus datos.'
+                  : hasDebtors
+                    ? `${debtors.length} deudor${debtors.length === 1 ? '' : 'es'} en tu libreta${
+                        settledCount ? ` · ${settledCount} al día` : ''
+                      }${creditCount ? ` · ${creditCount} a favor` : ''}`
+                    : 'Agrega a tu primer deudor y empieza a llevar la cuenta.'}
+              </p>
+            </>
+          )}
         </section>
 
         <InstallPrompt />
@@ -192,13 +201,7 @@ export default function Home({
         </div>
 
         {showLoading ? (
-          <div role="status" aria-live="polite">
-            <EmptyState
-              icon={<span className="home-spinner" aria-hidden="true" />}
-              title="Cargando tus deudores…"
-              description="Sincronizando con la nube de Neon."
-            />
-          </div>
+          <HomeListSkeleton />
         ) : showLoadError ? (
           <EmptyState
             icon={<AlertTriangleIcon size={26} />}

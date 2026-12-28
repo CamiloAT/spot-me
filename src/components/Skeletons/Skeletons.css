@@ -1,0 +1,167 @@
+/* -------------------------------------------------------------------------- */
+/*  Loading skeletons                                                         */
+/* -------------------------------------------------------------------------- */
+
+.total-card__label--skeleton,
+.total-card__badge--skeleton,
+.total-card__amount--skeleton,
+.total-card__hint--skeleton {
+  line-height: 0;
+}
+
+.total-card__badge--skeleton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.total-card__amount--skeleton {
+  display: block;
+  max-width: 100%;
+}
+
+.home-skeleton {
+  display: block;
+}
+
+.home-skeleton .react-loading-skeleton,
+.detail-skeleton .react-loading-skeleton {
+  display: inline-flex;
+}
+
+.home-toolbar--skeleton {
+  pointer-events: none;
+}
+
+.search--skeleton .react-loading-skeleton {
+  display: flex;
+}
+
+.filters--skeleton .react-loading-skeleton {
+  flex-shrink: 0;
+}
+
+.debtor-list--skeleton {
+  pointer-events: none;
+}
+
+.debtor-row--skeleton {
+  pointer-events: none;
+}
+
+.debtor-skeleton__avatar {
+  display: block;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.debtor-skeleton__avatar .react-loading-skeleton {
+  display: flex;
+}
+
+.detail-skeleton {
+  display: block;
+}
+
+.profile--skeleton {
+  pointer-events: none;
+}
+
+.detail-skeleton__avatar {
+  display: block;
+  flex-shrink: 0;
+  width: 62px;
+  height: 62px;
+}
+
+.detail-skeleton__avatar .react-loading-skeleton {
+  display: flex;
+}
+
+.profile__name--skeleton,
+.profile__contact--skeleton,
+.balance-panel__amount--skeleton,
+.balance-panel__hint--skeleton,
+.section-heading--skeleton,
+.tx__meta--skeleton,
+.tx__reason--skeleton {
+  line-height: 0;
+}
+
+.profile__contact--skeleton {
+  margin-top: 8px;
+}
+
+.balance-panel--skeleton {
+  pointer-events: none;
+}
+
+.balance-panel__amount--skeleton {
+  display: block;
+}
+
+.balance-panel__hint--skeleton {
+  display: block;
+}
+
+.detail-actions--skeleton {
+  pointer-events: none;
+}
+
+.section-heading--skeleton {
+  pointer-events: none;
+}
+
+.tx--skeleton {
+  pointer-events: none;
+}
+
+.tx-skeleton__icon {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.tx-skeleton__icon .react-loading-skeleton {
+  display: flex;
+}
+
+.tx__meta--skeleton .react-loading-skeleton {
+  flex-shrink: 0;
+}
+
+.tx__reason--skeleton {
+  margin-top: 7px;
+}
+
+@media (max-width: 380px) {
+  .debtor-skeleton__avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tx-skeleton__icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (min-width: 960px) {
+  .debtor-skeleton__avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .detail-skeleton__avatar {
+    width: 74px;
+    height: 74px;
+    border-radius: 22px;
+  }
+
+  .tx-skeleton__icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+}

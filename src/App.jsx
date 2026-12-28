@@ -11,6 +11,7 @@ import {
 import AppAlert from './components/AppAlert/AppAlert'
 import Button from './components/Button/Button'
 import EmptyState from './components/EmptyState/EmptyState'
+import { DebtorDetailSkeleton } from './components/Skeletons/Skeletons'
 import TopBar from './components/TopBar/TopBar'
 import { useAuth } from './auth/AuthProvider'
 import { useDebtors } from './hooks/useDebtors'
@@ -106,12 +107,7 @@ function DebtorDetailStatus({ isLoading, message, onBack, onReload }) {
     <main className="page page--detail">
       <TopBar label="Cuenta" onBack={onBack} />
       {isLoading ? (
-        <div role="status" aria-live="polite">
-          <EmptyState
-            title="Cargando deudor…"
-            description="Sincronizando con la nube de Neon."
-          />
-        </div>
+        <DebtorDetailSkeleton />
       ) : (
         <EmptyState
           title="No se pudo cargar el deudor"
