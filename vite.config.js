@@ -12,7 +12,7 @@ export default defineConfig({
         name: 'Spot Me · Préstamos personales',
         short_name: 'Spot Me',
         description:
-          'Cuentas claras con quienes te deben: préstamos, abonos e historial, incluso sin conexión.',
+          'Cuentas claras con quienes te deben: préstamos, abonos e historial sincronizados en la nube.',
         lang: 'es',
         dir: 'ltr',
         start_url: '/',

@@ -27,6 +27,18 @@
   color: var(--ink);
 }
 
+.avatar-picker__option:disabled {
+  cursor: wait;
+}
+
+.avatar-picker__option.is-pending .avatar-picker__tile {
+  opacity: 0.55;
+}
+
+.avatar-picker + .form__error {
+  margin-top: 14px;
+}
+
 .avatar-picker__media {
   position: relative;
   display: block;

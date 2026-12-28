@@ -1,6 +1,6 @@
 # Spot Me
 
-PWA mobile-first para gestionar préstamos personales: deudores, préstamos, devoluciones y saldos. El acceso está protegido con **Google OAuth 2.0** mediante **Neon Auth (Managed Better Auth)** y los datos de cada cuenta se guardan en el propio dispositivo.
+PWA mobile-first para gestionar préstamos personales: deudores, préstamos, devoluciones y saldos. El acceso está protegido con **Google OAuth 2.0** mediante **Neon Auth (Managed Better Auth)** y los datos de cada cuenta se guardan en **Neon Postgres** a través de la **Neon Data API**, por lo que se sincronizan entre dispositivos.
 
 > Cuentas claras, sin enredos.
 
@@ -18,9 +18,10 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - **Movimientos**: préstamos y devoluciones con monto, fecha editable (pasada o futura) y motivo.
 - **Historial cronológico** agrupado por mes, con edición y eliminación de movimientos.
 - **Acceso solo con Google**: inicio y cierre de sesión con Google OAuth 2.0 a través de Neon Auth; toda la app queda detrás del inicio de sesión y no hay formularios de correo/contraseña.
-- **Datos por cuenta**: cada usuario autenticado tiene su propia libreta en `localStorage`; los datos antiguos se migran una sola vez a la primera cuenta que inicia sesión.
+- **Datos por cuenta en la nube**: cada usuario autenticado tiene su propia libreta en `public.debtors`, protegida con Row Level Security (`auth.user_id() = user_id`). Los datos guardados antes en `localStorage` se migran una sola vez cuando la nube está vacía.
+- **Sincronización entre dispositivos**: la libreta se vuelve a cargar al enfocar la app o al recuperar conexión, así que los cambios hechos en el celular aparecen en el computador (y viceversa).
 - **Acciones rápidas**: botón flotante circular abajo a la derecha que difumina la pantalla y despliega opciones para añadir un deudor, registrar un préstamo o registrar una devolución desde Inicio.
-- **Persistencia local** con `localStorage`, sincronización entre pestañas y validación de datos guardados.
+- **Persistencia en Neon Data API** con estados de carga, reintento y mensajes de error claros; las acciones de crear, editar, eliminar y registrar movimientos esperan la confirmación de la nube antes de cerrar el formulario.
 - **PWA instalable** con manifest, iconos, service worker, precache y aviso de instalación.
 - **Diseño de libreta limpia**: mobile-first, CSS puro, sin librerías de UI.
 - **Interfaz de escritorio**: a partir de `960px` la cabecera de Inicio y la barra superior del detalle quedan a los bordes, mientras el contenido principal se centra con un ancho máximo de `900px`. La búsqueda y los filtros van en una fila, la lista es unificada, la tipografía es más grande y las acciones rápidas quedan en un botón circular abajo a la derecha. El menú de cuenta usa solo un avatar circular. La vista móvil permanece igual.
@@ -34,8 +35,9 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - React 19 + Vite 8 (JavaScript)
 - CSS puro con variables de diseño
 - `vite-plugin-pwa` (Workbox)
-- `@neon/auth` con `BetterAuthReactAdapter` para Managed Better Auth (Google OAuth 2.0)
-- `localStorage` encapsulado en el hook `useDebtors(userId)`
+- `@neon/neon-js` con `BetterAuthReactAdapter` para Managed Better Auth (Google OAuth 2.0) y la Neon Data API
+- Neon Postgres (`public.debtors`) con Row Level Security por usuario
+- `localStorage` solo para el tema y como respaldo legado de una única migración a la nube
 - `@fontsource/bebas-neue` y `@fontsource/nunito` para tipografía local
 - React Router DOM para la navegación con rutas limpias en inglés (`/` y `/debtor/:id`) y redirecciones desde `/deudor/:id` y enlaces hash antiguos
 - `react-day-picker` v10 + `date-fns` para el selector de fecha personalizado
@@ -45,7 +47,8 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 
 - Node.js **22.12+**
 - npm 10+
-- Un proyecto de **Neon** con Managed Better Auth habilitado en una rama (solo regiones AWS; no compatible con IP Allow ni Private Networking)
+- Un proyecto de **Neon** (Postgres 18 o anterior) con Managed Better Auth y la **Data API** habilitados en una rama (solo regiones AWS; no compatible con IP Allow ni Private Networking)
+- La tabla `public.debtors` con RLS creada con `docs/neon-schema.sql`
 - Una app de Google OAuth (para producción; en desarrollo se pueden usar las credenciales compartidas de Neon)
 
 ## Puesta en marcha
@@ -55,7 +58,12 @@ npm install
 cp .env.example .env.local
 ```
 
-Completa `VITE_NEON_AUTH_URL` en `.env.local` con la **Auth Base URL** de tu rama de Neon (ver [Autenticación con Neon y Google](#autenticación-con-neon-y-google)). Sin esa variable la app muestra una pantalla de configuración pendiente en lugar del login.
+Completa en `.env.local`:
+
+- `VITE_NEON_AUTH_URL` con la **Auth Base URL** de tu rama de Neon.
+- `VITE_NEON_DATA_API_URL` con la **API URL** de la Data API de tu rama. Si solo defines la de Auth y sigue el formato estándar `https://ep-xxxx.neonauth.<región>.aws.neon.tech/neondb/auth`, la app deduce la de Data API automáticamente.
+
+Antes de probar la app, habilita la Data API y ejecuta `docs/neon-schema.sql` (ver [Base de datos en Neon (Data API)](#base-de-datos-en-neon-data-api) y [Autenticación con Neon y Google](#autenticación-con-neon-y-google)). Sin las variables la app muestra una pantalla de configuración pendiente en lugar del login.
 
 ```bash
 npm run dev
@@ -63,9 +71,61 @@ npm run dev
 
 Abre la URL que muestra Vite (por defecto `http://localhost:5173`).
 
+## Base de datos en Neon (Data API)
+
+La app habla directamente con Neon desde el navegador mediante `@neon/neon-js` y la Data API (PostgREST + JWT de Neon Auth). No hay backend propio: la seguridad depende de RLS y de los permisos de Postgres.
+
+### 1. Activar la Data API
+
+1. En [Neon Console](https://console.neon.tech) abre tu proyecto y selecciona la rama correcta (`main` para producción).
+2. Ve a **Postgres database → Data API**.
+3. Marca **Use Neon Auth** para que la Data API acepte los JWT de Managed Better Auth.
+4. Deja marcada **Grant public schema access** para que el rol `authenticated` pueda leer y escribir en `public` (el SQL de abajo también incluye los `GRANT` necesarios).
+5. Pulsa **Enable Data API**.
+6. En la pestaña **API** copia la **API URL**. Tiene este formato:
+
+   ```text
+   https://ep-xxxx.apirest.<región>.aws.neon.tech/neondb/rest/v1
+   ```
+
+> Requisitos de Neon: la Data API se activa por rama, no funciona con Postgres 19, y no es compatible con proyectos que tengan **IP Allow** o **Private Networking**. Si cambias de rama, repite la activación y usa sus propias URLs.
+
+### 2. Crear la tabla, RLS y permisos
+
+1. En Neon Console abre **SQL Editor** sobre la misma rama.
+2. Copia y ejecuta el contenido completo de [`docs/neon-schema.sql`](docs/neon-schema.sql). El script:
+   - crea `public.debtors` con una fila por deudor y los movimientos en `transactions jsonb`;
+   - crea un índice por `user_id` y fecha;
+   - activa Row Level Security con la política `manage_own_debtors` (`auth.user_id() = user_id`);
+   - concede `USAGE` en `public` y `SELECT/INSERT/UPDATE/DELETE` sobre `debtors` al rol `authenticated`.
+3. Vuelve a **Postgres database → Data API** y pulsa **Refresh schema cache** para que la API reconozca la tabla y sus columnas.
+4. Revisa que la sección de seguridad de la Data API no muestre advertencias de tablas sin RLS.
+
+> La política usa `user_id text DEFAULT (auth.user_id())`: al insertar, la app no envía `user_id` y Postgres lo rellena con el `sub` del JWT. Así cada fila queda ligada a la cuenta de Google que la creó y ningún usuario puede leer ni modificar filas de otro.
+
+### 3. Configurar las variables de entorno
+
+En `.env.local` (desarrollo) o en el panel del hosting (producción):
+
+```env
+VITE_NEON_AUTH_URL=https://ep-xxxx.neonauth.<región>.aws.neon.tech/neondb/auth
+VITE_NEON_DATA_API_URL=https://ep-xxxx.apirest.<región>.aws.neon.tech/neondb/rest/v1
+```
+
+- Ambas son URLs públicas de tu rama; no son secretos, pero tampoco pongas en variables `VITE_*` claves privadas como `NEON_API_KEY` o el Client Secret de Google.
+- Si cambias de rama, cambia también las URLs y ejecuta el SQL en la nueva rama.
+- Reinicia `npm run dev` o vuelve a ejecutar `npm run build` después de cambiar `.env.local`.
+
+### 4. Probar la sincronización
+
+1. Inicia sesión con Google en el computador y crea un deudor con un movimiento.
+2. Abre la app en el celular (o en otra ventana/incógnito) e inicia sesión con la **misma cuenta de Google**: debe aparecer la misma libreta.
+3. Haz un cambio en un dispositivo y vuelve a enfocar la app en el otro (o recarga): la lista se actualiza al recuperar el foco.
+4. Si algo falla, la app muestra el error en el formulario, en la pantalla de carga o como alerta superior. Los errores técnicos completos quedan en la consola del navegador.
+
 ## Autenticación con Neon y Google
 
-La app usa `@neon/auth` (**Managed Better Auth**) con `BetterAuthReactAdapter` y `fetchOptions: { credentials: 'include' }`. El cliente se crea en `src/auth/authClient.js` a partir de `VITE_NEON_AUTH_URL`; `src/auth/AuthProvider.jsx` expone la sesión y las acciones `signInWithGoogle` / `signOut`; `src/pages/Login/` muestra el acceso, la carga de sesión y el aviso de configuración faltante. `src/App.jsx` no monta las rutas ni `useDebtors(user.id)` hasta que hay sesión.
+La app usa `@neon/neon-js` con `BetterAuthReactAdapter` (**Managed Better Auth**) y la Data API en un único cliente. El cliente se crea en `src/auth/authClient.js` a partir de `VITE_NEON_AUTH_URL` y `VITE_NEON_DATA_API_URL` (o deriva la segunda de la primera); `src/auth/AuthProvider.jsx` expone la sesión y las acciones `signInWithGoogle` / `signOut`; `src/pages/Login/` muestra el acceso, la carga de sesión y el aviso de configuración faltante. `src/App.jsx` no monta las rutas ni `useDebtors(user.id)` hasta que hay sesión.
 
 Solo existe un botón de Google: no hay UI de correo/contraseña, enlace mágico ni otros proveedores. Para que la restricción sea real, además hay que desactivar correo/contraseña en Neon (paso 3).
 
@@ -82,16 +142,17 @@ Solo existe un botón de Google: no hay UI de correo/contraseña, enlace mágico
 
 > Requisitos de Neon: Managed Better Auth solo está disponible en regiones **AWS** y falla si el proyecto tiene **IP Allow** o **Private Networking** activados.
 
-### 2. Configurar la variable de entorno
+### 2. Configurar las variables de entorno
 
 1. Copia `.env.example` a `.env.local` (en PowerShell: `Copy-Item .env.example .env.local`).
-2. Pega tu Auth Base URL:
+2. Pega tu Auth Base URL y la API URL de la Data API:
 
    ```env
    VITE_NEON_AUTH_URL=https://ep-xxxx.neonauth.us-east-2.aws.neon.tech/neondb/auth
+   VITE_NEON_DATA_API_URL=https://ep-xxxx.apirest.us-east-2.aws.neon.tech/neondb/rest/v1
    ```
 
-3. Reinicia `npm run dev` o vuelve a ejecutar `npm run build`. Vite incrusta las variables `VITE_*` en tiempo de build; en producción debes configurar `VITE_NEON_AUTH_URL` en el hosting antes de construir.
+3. Reinicia `npm run dev` o vuelve a ejecutar `npm run build`. Vite incrusta las variables `VITE_*` en tiempo de build; en producción debes configurarlas en el hosting antes de construir.
 4. No pongas secretos (`NEON_API_KEY`, `NEON_AUTH_COOKIE_SECRET`, Client Secret de Google) en variables `VITE_*`: se exponen en el navegador. Este SPA no necesita `NEON_AUTH_COOKIE_SECRET` (solo lo usa el SDK de servidor de Next.js).
 
 ### 3. Dejar únicamente Google como método de acceso
@@ -159,23 +220,28 @@ Las claves compartidas de Google no deben usarse con usuarios reales. Para produ
 
 ### Comportamiento de sesión y datos
 
-- La sesión la gestiona Neon Auth (tablas en el esquema `neon_auth`); el cliente usa cookies con `credentials: 'include'` y `useSession()`.
-- Los deudores y movimientos siguen siendo locales al navegador, pero separados por usuario con claves `spot-me:debtors:user:<id>`.
-- Al primer inicio de sesión, si existe la clave antigua `spot-me:debtors:v1`, se copia a la cuenta y se elimina; `spot-me:debtors:legacy-owner:v1` evita que otra cuenta la reclame.
-- Cerrar sesión no borra la libreta del usuario; al volver a entrar con la misma cuenta se recuperan sus datos en ese dispositivo.
-- El service worker mantiene la app disponible sin conexión una vez cargada y autenticada, pero una recarga completa sin internet no puede verificar la sesión y mostrará el login hasta recuperar conexión.
+- La sesión la gestiona Neon Auth (tablas en el esquema `neon_auth`); el cliente usa cookies con `credentials: 'include'` y `useSession()`. `@neon/neon-js` inyecta automáticamente el JWT en cada petición a la Data API.
+- Los deudores y movimientos viven en `public.debtors` (Neon Postgres), aislados por usuario mediante RLS. Cualquier dispositivo con la misma cuenta de Google ve los mismos datos.
+- La app carga la libreta al iniciar sesión y la vuelve a consultar al enfocar la ventana, al cambiar de pestaña visible o al recuperar conexión. Si hay una mutación en curso, no pisa el cambio local.
+- Migración única desde versiones anteriores: si la nube está vacía, se importan los deudores de `spot-me:debtors:user:<id>` y de la clave global antigua `spot-me:debtors:v1`; solo después de que la inserción tenga éxito se limpian las claves locales. `spot-me:debtors:legacy-owner:v1` evita que otra cuenta reclame los datos globales antiguos. Si la nube ya tiene datos, las copias locales obsoletas se descartan para que no reaparezcan si luego se borra todo.
+- Cerrar sesión no borra la libreta; al volver a entrar con la misma cuenta se recuperan los datos desde Neon. Otra cuenta de Google distinta tiene su propia libreta vacía.
+- El service worker mantiene el shell de la PWA en caché, pero la libreta necesita conexión para leer y escribir en Neon. Sin internet, la app muestra un estado de error con botón **Reintentar** (o una alerta si ya había datos cargados); una recarga completa sin conexión tampoco puede verificar la sesión.
 
 ### Solución de problemas frecuentes
 
 | Síntoma | Causa probable | Solución |
 | ------- | -------------- | -------- |
-| Pantalla «Neon Auth no está configurado» | Falta `VITE_NEON_AUTH_URL`, la URL no es válida o no se reinició/reconstruyó | Revisa `.env.local`, usa una URL `https://…` completa y reinicia `npm run dev` o ejecuta `npm run build` |
+| Pantalla «Neon Auth y Data API no están configurados» | Falta `VITE_NEON_AUTH_URL`, falta `VITE_NEON_DATA_API_URL` (y no se pudo deducir), alguna URL no es válida o no se reinició/reconstruyó | Revisa `.env.local`, usa URLs `https://…` completas y reinicia `npm run dev` o ejecuta `npm run build` |
 | `redirect_uri_mismatch` en Google | La redirect URI no coincide con la Auth Base URL de la rama | Registra exactamente `{NEON_AUTH_BASE_URL}/callback/google` para la rama usada |
 | `INVALID_ORIGIN` o error de CORS | El origen no está en dominios confiables o Allow Localhost está desactivado en desarrollo | Añade el dominio en **Auth → Configuration → Domains** o activa **Allow Localhost** solo en desarrollo |
 | Google dice que la app no está verificada o bloquea el acceso | Pantalla de consentimiento en Testing o sin publicar | Añade usuarios de prueba o publica/verifica la consent screen |
 | Google vuelve a la app pero no inicia sesión | El origen de `callbackURL` no está en dominios confiables, cookies bloqueadas o URL de otra rama | Revisa dominios confiables y que `VITE_NEON_AUTH_URL` sea la URL de la rama correcta |
 | «No se pudo conectar con el servicio de autenticación» | URL incorrecta, sin conexión, proyecto con IP Allow/Private Networking o región no AWS | Revisa la URL y los requisitos de disponibilidad |
-| Un usuario no ve sus deudores | Está entrando con otra cuenta de Google (los datos son por usuario en ese dispositivo) | Usa la cuenta original o revisa las claves `spot-me:debtors:user:*` en `localStorage` |
+| «La tabla `debtors` no está disponible en Neon» | No se ejecutó el SQL, la rama es otra o la caché de esquema está desactualizada | Ejecuta `docs/neon-schema.sql` en la rama correcta y pulsa **Refresh schema cache** en **Postgres database → Data API** |
+| «No tienes permiso para acceder a la tabla `debtors`» | Faltan permisos para `authenticated`, RLS mal configurado o la Data API no usa Neon Auth | Vuelve a ejecutar `docs/neon-schema.sql`, revisa que **Use Neon Auth** esté activo y que la política `manage_own_debtors` exista |
+| «No se pudo conectar con la nube de Neon» | Data API desactivada, `VITE_NEON_DATA_API_URL` incorrecta, sin internet o CORS bloqueado | Revisa **Postgres database → Data API**, la API URL de la rama y la conexión; en producción, permite el origen en la configuración de CORS de la Data API |
+| «Tu sesión expiró o no es válida» | El JWT venció (≈15 min) o la sesión se invalidó | Cierra sesión y vuelve a entrar con Google |
+| Un usuario no ve sus deudores | Está entrando con otra cuenta de Google, la Data API apunta a otra rama o RLS no devuelve filas | Usa la cuenta original, revisa que las URLs sean de la misma rama y que `user_id` de las filas coincida con `auth.user_id()` |
 
 ### Build y PWA
 
@@ -192,7 +258,7 @@ Abre `http://localhost:4173` y verifica en DevTools → **Application**:
 - **Service Workers**: `sw.js` activo y controlando la página.
 - **Cache Storage**: precache de Workbox.
 
-Para probar el modo offline, inicia sesión primero, activa **Network → Offline** en DevTools y sigue usando la app sin recargar: el service worker ya sirvió el shell y puedes crear movimientos. Una recarga completa sin conexión no puede verificar la sesión con Neon Auth y mostrará el login hasta recuperar conexión (ver [Comportamiento de sesión y datos](#comportamiento-de-sesión-y-datos)).
+El service worker mantiene el shell de la app en caché, pero la libreta se lee y escribe en Neon, así que sin conexión las operaciones fallan con un mensaje claro y la opción de reintentar cuando vuelva internet. Una recarga completa sin conexión tampoco puede verificar la sesión con Neon Auth y mostrará el login hasta recuperar conexión (ver [Comportamiento de sesión y datos](#comportamiento-de-sesión-y-datos)).
 
 > La instalación como app requiere HTTPS (o `localhost`). En iOS usa **Safari → Compartir → Añadir a pantalla de inicio**; el aviso automático solo aparece en navegadores compatibles con `beforeinstallprompt` (Chrome/Edge en Android y escritorio).
 
@@ -212,7 +278,7 @@ Para probar el modo offline, inicia sesión primero, activa **Network → Offlin
 - `src/components/Button/` e `src/components/IconButton/` centralizan los botones y sus variantes.
 - `src/components/DatePicker/` envuelve `react-day-picker` y `date-fns` para mostrar un calendario en español que trabaja con fechas `YYYY-MM-DD`.
 - Las imágenes y recursos que importa React van en `src/assets/`. Los archivos que necesitan una URL pública (favicon, iconos PWA) permanecen en `public/`.
-- La autenticación vive en `src/auth/` (cliente de Neon y proveedor de sesión), la pantalla de acceso en `src/pages/Login/` y el menú de cuenta en `src/components/UserMenu/`.
+- La autenticación y el cliente de Neon viven en `src/auth/` (cliente `@neon/neon-js` y proveedor de sesión), el acceso a la Data API en `src/data/debtorApi.js`, la normalización del modelo en `src/utils/debtors.js`, la pantalla de acceso en `src/pages/Login/` y el menú de cuenta en `src/components/UserMenu/`.
 - El tema claro/oscuro vive en `src/theme/ThemeProvider.jsx` y los tokens de color en `src/styles/global.css`; el script inicial de `index.html` aplica el tema antes de pintar para evitar destellos.
 - El código, los nombres de archivos, variables y comentarios están en inglés. Los textos visibles para el usuario están en español.
 
@@ -227,13 +293,13 @@ spot-me/
 │     ├─ icon-512.png
 │     ├─ icon-maskable-512.png
 │     └─ apple-touch-icon.png
-├─ docs/                         # Capturas para la documentación
+├─ docs/                         # Capturas y neon-schema.sql (tabla + RLS + permisos)
 ├─ src/
 │  ├─ assets/
 │  │  └─ images/                  # 10 ilustraciones: smile, penguin, heart, sunglasses,
 │  │                              # piggy-bank, cat, plant, rocket, coffee, rabbit (.webp)
 │  ├─ auth/
-│  │  ├─ authClient.js           # Cliente @neon/auth y validación de la URL
+│  │  ├─ authClient.js           # Cliente @neon/neon-js (Auth + Data API) y URLs
 │  │  └─ AuthProvider.jsx        # Sesión, login con Google y cierre de sesión
 │  ├─ components/
 │  │  ├─ AppAlert/
@@ -259,8 +325,10 @@ spot-me/
 │  │  ├─ TransactionForm/
 │  │  ├─ TransactionItem/
 │  │  └─ UserMenu/               # Avatar, cuenta y cerrar sesión
+│  ├─ data/
+│  │  └─ debtorApi.js            # CRUD contra public.debtors vía Neon Data API
 │  ├─ hooks/
-│  │  └─ useDebtors.js           # Estado + persistencia por usuario + cálculos
+│  │  └─ useDebtors.js           # Estado, carga/sincronización, migración y cálculos
 │  ├─ pages/
 │  │  ├─ DebtorDetail/           # Detalle del deudor + historial
 │  │  │  ├─ DebtorDetail.jsx
@@ -282,12 +350,13 @@ spot-me/
 │  ├─ utils/
 │  │  ├─ avatars.js               # Presets de fotos de perfil y validación del id
 │  │  ├─ date.js                 # Fechas locales YYYY-MM-DD sin desfases
+│  │  ├─ debtors.js              # Normalización/validación de deudores y movimientos
 │  │  ├─ format.js               # Moneda, iniciales, búsqueda, saldos
 │  │  └─ id.js                   # UUID con fallback
 │  ├─ App.jsx                    # Puerta de autenticación, rutas y composición
-│  ├─ config.js                  # Nombre, moneda, locale y claves de storage
+│  ├─ config.js                  # Nombre, moneda, locale y claves locales legadas
 │  └─ main.jsx                   # Entrada, fuentes, AuthProvider y service worker
-├─ .env.example                   # Plantilla de VITE_NEON_AUTH_URL
+├─ .env.example                   # Plantilla de VITE_NEON_AUTH_URL y VITE_NEON_DATA_API_URL
 ├─ index.html
 ├─ vite.config.js
 ├─ package.json
@@ -334,42 +403,61 @@ spot-me/
 - `avatar`: `''` o ausente usa las iniciales; o uno de `smile`, `penguin`, `heart`, `sunglasses`, `piggy-bank`, `cat`, `plant`, `rocket`, `coffee`, `rabbit`.
 - El saldo es **suma de préstamos − suma de devoluciones**. Un saldo negativo se muestra como **A favor** del deudor.
 
-Los datos se guardan en `localStorage` con una clave por cuenta:
+### Tabla `public.debtors`
 
-```text
-spot-me:debtors:user:<userId codificado con encodeURIComponent>
+Cada deudor es una fila; sus movimientos se guardan como un arreglo JSONB en `transactions`, no en una tabla aparte. El JSON de arriba es el formato que maneja la app; en Postgres se mapea así:
+
+| Columna | Tipo | Notas |
+| ------- | ---- | ----- |
+| `id` | `text` PK | UUID generado en el cliente |
+| `user_id` | `text` NOT NULL | `DEFAULT (auth.user_id())`; liga la fila al usuario del JWT |
+| `name` | `text` NOT NULL | Nombre del deudor |
+| `phone` | `text` NOT NULL | `''` si no se indicó |
+| `note` | `text` NOT NULL | `''` si no se indicó |
+| `avatar` | `text` NOT NULL | `''` (iniciales) o id de una ilustración |
+| `transactions` | `jsonb` NOT NULL | Arreglo de movimientos (`[]` por defecto) |
+| `created_at` | `timestamptz` NOT NULL | Se mapea a `createdAt` en la app |
+| `updated_at` | `timestamptz` NOT NULL | Se actualiza en cada escritura |
+
+La política RLS `manage_own_debtors` (`auth.user_id() = user_id`) aplica a `SELECT`, `INSERT`, `UPDATE` y `DELETE`, así que la Data API solo devuelve y acepta filas del usuario autenticado.
+
+Para borrar todas las filas de una cuenta en desarrollo, usa el SQL Editor de Neon (sustituye el UUID por el `sub` del usuario):
+
+```sql
+DELETE FROM public.debtors WHERE user_id = '<user-id>';
 ```
 
-- `spot-me:debtors:v1`: clave antigua global anterior al login; se copia a la primera cuenta que inicia sesión y se elimina.
-- `spot-me:debtors:legacy-owner:v1`: guarda la clave de la cuenta que reclamó los datos antiguos para que otra cuenta no pueda apropiarse de ellos.
-- Las cuentas y sesiones no viven en `localStorage`: las gestiona Neon Auth en el esquema `neon_auth` de la rama.
+### Claves locales heredadas
 
-Para borrar los datos de una cuenta en desarrollo, localiza su clave en DevTools → **Application → Local Storage** y elimínala:
+`localStorage` ya no almacena la libreta activa. Solo se conservan estas claves para la migración única desde versiones anteriores y para el tema:
 
-```js
-localStorage.removeItem('spot-me:debtors:user:<valor-visible-en-la-clave>')
-```
+- `spot-me:debtors:user:<userId codificado con encodeURIComponent>`: respaldo por usuario de versiones previas; se importa a Neon si la nube está vacía y se elimina al terminar.
+- `spot-me:debtors:v1`: clave global anterior al login; se importa a la primera cuenta que inicia sesión y se elimina.
+- `spot-me:debtors:legacy-owner:v1`: marca qué cuenta reclamó los datos globales antiguos para que otra no se apropie de ellos.
+- `spot-me:theme`: preferencia local de tema claro/oscuro.
 
-## Persistencia y migración futura
+Las cuentas y sesiones no viven en `localStorage`: las gestiona Neon Auth en el esquema `neon_auth` de la rama.
 
-Todo el acceso a datos está concentrado en `src/hooks/useDebtors.js`, que recibe el `userId` de la sesión de Neon Auth (`useDebtors(user.id)` en `src/App.jsx`). Los componentes solo consumen acciones y estado:
+## Persistencia y sincronización
+
+Todo el acceso a datos está concentrado en `src/hooks/useDebtors.js` (estado, carga, sincronización, migración y cálculos) y `src/data/debtorApi.js` (CRUD contra la Data API). El hook recibe el `userId` de la sesión de Neon Auth (`useDebtors(user.id)` en `src/App.jsx`). Los componentes solo consumen estado y acciones:
 
 ```js
 const {
-  debtors, totalBalance, pendingCount, storageError,
+  debtors, totalBalance, pendingCount,
+  isLoading, loadError, storageError, reload,
   addDebtor, updateDebtor, removeDebtor,
   addTransaction, updateTransaction, removeTransaction,
 } = useDebtors(user.id)
 ```
 
-El hook aísla los datos por cuenta y ejecuta la migración única de la clave antigua. Para migrar la libreta a Firebase Realtime Database, Supabase u otra API REST:
+- `isLoading` y `loadError` controlan la carga inicial y la pantalla de reintento; `reload()` vuelve a consultar la nube.
+- `storageError` muestra una alerta superior si falla una sincronización en segundo plano.
+- Todas las acciones de escritura son asíncronas: esperan la respuesta de Neon, actualizan el estado con la fila devuelta y lanzan un `Error` con mensaje en español si algo falla. Los formularios, el diálogo de borrado y el selector de avatar esperan esa promesa, deshabilitan sus botones y muestran el error sin cerrarse.
+- Si dos dispositivos editan al mismo tiempo, gana la última escritura completa de la fila (last-write-wins). Al enfocar el otro dispositivo, se recarga la lista desde la nube.
+- La migración local solo se ejecuta cuando la consulta remota devuelve una lista vacía; si la inserción masiva falla, las claves locales se conservan para reintentar. Si la nube ya tiene filas, se descartan los respaldos locales obsoletos.
 
-1. Sustituye `readStoredDebtors(storageKey)` por la carga inicial remota del usuario autenticado.
-2. Reemplaza el efecto que escribe en `localStorage` por las llamadas `POST/PUT/DELETE` (verificando la sesión de Neon Auth en el servidor).
-3. Mantén las mismas firmas de las acciones para no tocar las vistas.
-4. Si usas escrituras optimistas, actualiza el estado local primero y sincroniza después.
-
-La libreta actual funciona sin conexión una vez cargada y autenticada, pero Neon Auth necesita red para verificar una sesión nueva, por lo que una migración a la nube debería incluir una cola de sincronización o una estrategia offline-first (Firestore/Realtime con persistencia local).
+La libreta necesita conexión con Neon para leer y escribir. El service worker mantiene el shell en caché, pero no hay cola de sincronización offline: si no hay red, las operaciones muestran el error y se pueden reintentar cuando vuelva la conexión.
 
 ## Personalización rápida
 
@@ -383,7 +471,7 @@ export const LOCALE = 'es-CO'
 ```
 
 - Cambia `CURRENCY_SYMBOL` y `LOCALE` si usas otra moneda o formato numérico.
-- La URL de autenticación no va en `src/config.js`: se define con `VITE_NEON_AUTH_URL` en `.env.local` (y en el entorno del hosting para producción).
+- Las URLs de Neon no van en `src/config.js`: se definen con `VITE_NEON_AUTH_URL` y `VITE_NEON_DATA_API_URL` en `.env.local` (y en el entorno del hosting para producción). Si cambias el esquema de la base, actualiza también `docs/neon-schema.sql` y pulsa **Refresh schema cache** en la consola de Neon.
 - Para renombrar la app en la PWA, actualiza también `name` y `short_name` en `vite.config.js` y los textos de `index.html`. Para los mensajes de autenticación, cambia **Application Name** en **Settings → Better Auth** de Neon.
 
 Los colores, radios y tipografías están definidos como variables CSS en `src/styles/global.css`. Usa `--font-display` para títulos (Bebas Neue) y `--font-body` para el resto (Nunito).
@@ -398,16 +486,16 @@ Configurada en `vite.config.js` con `vite-plugin-pwa`:
 
 - `registerType: 'autoUpdate'` y registro explícito en `src/main.jsx`.
 - Manifest generado en el build como `manifest.webmanifest` (nombre, tema, iconos normales y maskable).
-- Precaché de HTML, JS, CSS, SVG, PNG, WOFF y WOFF2 (incluye las fuentes locales).
+- Precaché de HTML, JS, CSS, SVG, PNG, WEBP, WOFF y WOFF2 (incluye las fuentes locales y las fotos de perfil).
 - `navigateFallback: 'index.html'` para recargas directas.
 - Icono maskable con zona segura y `apple-touch-icon` para iOS.
 
 ## Verificado
 
-- Build de producción correcto con `npm run build` tras integrar Neon Auth (Vite muestra solo el aviso no fatal de tamaño de chunk).
-- Flujos de deudores, movimientos, saldos, búsqueda y filtros: implementados y verificados previamente; deben revisarse de nuevo tras configurar Neon Auth.
+- Build de producción correcto con `npm run build` tras integrar `@neon/neon-js` y la Data API (Vite muestra solo el aviso no fatal de tamaño de chunk).
+- Flujos de deudores, movimientos, saldos, búsqueda y filtros: implementados; la persistencia en la nube y la migración local requieren probarse en el navegador una vez habilitadas la Data API y la tabla en Neon.
 - Inicio y cierre de sesión con Google: implementados, pero pendientes de probar en el navegador con un proyecto real de Neon y credenciales configuradas.
 
 ---
 
-Proyecto privado de gestión personal. Los datos de deudores no salen del dispositivo; las cuentas y sesiones se gestionan con Neon Auth y Google OAuth 2.0.
+Proyecto privado de gestión personal. Los deudores y movimientos se guardan en Neon Postgres y se protegen con RLS; las cuentas y sesiones se gestionan con Neon Auth y Google OAuth 2.0.

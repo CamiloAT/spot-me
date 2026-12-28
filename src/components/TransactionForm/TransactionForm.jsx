@@ -35,6 +35,7 @@ export default function TransactionForm({
   const [date, setDate] = useState(transaction?.date ?? todayISO())
   const [reason, setReason] = useState(transaction?.reason ?? '')
   const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const debtorOptions = useMemo(
     () =>
@@ -50,8 +51,9 @@ export default function TransactionForm({
       ? 'Registrar préstamo'
       : 'Registrar devolución'
 
-  const handleSubmit = (event, close) => {
+  const handleSubmit = async (event, close) => {
     event.preventDefault()
+    if (isSubmitting) return
 
     if (requiresDebtor) {
       if (debtors.length === 0) {
@@ -80,6 +82,9 @@ export default function TransactionForm({
 
     const cleanReason = reason.trim()
 
+    setIsSubmitting(true)
+    setError('')
+
     try {
       const payload = {
         type,
@@ -90,10 +95,12 @@ export default function TransactionForm({
 
       if (requiresDebtor) payload.debtorId = debtorId
 
-      onSubmit(payload)
+      await onSubmit(payload)
       close()
     } catch (submitError) {
       setError(submitError?.message || 'No se pudo guardar el movimiento.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -242,15 +249,22 @@ export default function TransactionForm({
         <FormError>{error}</FormError>
 
         <FormActions>
-          <Button variant="ghost" onClick={close}>
+          <Button variant="ghost" onClick={close} disabled={isSubmitting}>
             Cancelar
           </Button>
-          <Button type="submit" variant={type === 'payment' ? 'payment' : 'primary'}>
-            {isEdit
-              ? 'Guardar cambios'
-              : type === 'loan'
-                ? 'Guardar préstamo'
-                : 'Guardar devolución'}
+          <Button
+            type="submit"
+            variant={type === 'payment' ? 'payment' : 'primary'}
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+          >
+            {isSubmitting
+              ? 'Guardando…'
+              : isEdit
+                ? 'Guardar cambios'
+                : type === 'loan'
+                  ? 'Guardar préstamo'
+                  : 'Guardar devolución'}
           </Button>
         </FormActions>
       </Form>

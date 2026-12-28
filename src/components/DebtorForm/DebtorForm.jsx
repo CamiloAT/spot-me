@@ -17,9 +17,11 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [showPhotoAction, setShowPhotoAction] = useState(false)
   const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = (event, close) => {
+  const handleSubmit = async (event, close) => {
     event.preventDefault()
+    if (isSubmitting) return
     const cleanName = name.trim()
 
     if (!cleanName) {
@@ -27,8 +29,11 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
       return
     }
 
+    setIsSubmitting(true)
+    setError('')
+
     try {
-      onSubmit({
+      await onSubmit({
         name: cleanName,
         phone: phone.trim(),
         note: note.trim(),
@@ -37,6 +42,8 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
       close()
     } catch (submitError) {
       setError(submitError?.message || 'No se pudo guardar el deudor.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -161,11 +168,15 @@ export default function DebtorForm({ debtor = null, onSubmit, onClose }) {
           <FormError>{error}</FormError>
 
           <FormActions>
-            <Button variant="ghost" onClick={close}>
+            <Button variant="ghost" onClick={close} disabled={isSubmitting}>
               Cancelar
             </Button>
-            <Button type="submit">
-              {isEdit ? 'Guardar cambios' : 'Crear deudor'}
+            <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
+              {isSubmitting
+                ? 'Guardando…'
+                : isEdit
+                  ? 'Guardar cambios'
+                  : 'Crear deudor'}
             </Button>
           </FormActions>
         </Form>

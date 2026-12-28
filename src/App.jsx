@@ -9,6 +9,9 @@ import {
   useParams,
 } from 'react-router-dom'
 import AppAlert from './components/AppAlert/AppAlert'
+import Button from './components/Button/Button'
+import EmptyState from './components/EmptyState/EmptyState'
+import TopBar from './components/TopBar/TopBar'
 import { useAuth } from './auth/AuthProvider'
 import { useDebtors } from './hooks/useDebtors'
 import DebtorDetail from './pages/DebtorDetail/DebtorDetail'
@@ -64,6 +67,9 @@ function HomePage({
   debtors,
   totalBalance,
   pendingCount,
+  isLoading,
+  loadError,
+  onReload,
   onCreateDebtor,
   onAddTransaction,
 }) {
@@ -85,6 +91,9 @@ function HomePage({
       debtors={debtors}
       totalBalance={totalBalance}
       pendingCount={pendingCount}
+      isLoading={isLoading}
+      loadError={loadError}
+      onReload={onReload}
       onCreateDebtor={onCreateDebtor}
       onOpenDebtor={openDebtor}
       onAddTransaction={onAddTransaction}
@@ -92,8 +101,33 @@ function HomePage({
   )
 }
 
+function DebtorDetailStatus({ isLoading, message, onBack, onReload }) {
+  return (
+    <main className="page page--detail">
+      <TopBar label="Cuenta" onBack={onBack} />
+      {isLoading ? (
+        <div role="status" aria-live="polite">
+          <EmptyState
+            title="Cargando deudor…"
+            description="Sincronizando con la nube de Neon."
+          />
+        </div>
+      ) : (
+        <EmptyState
+          title="No se pudo cargar el deudor"
+          description={message}
+          action={<Button onClick={onReload}>Reintentar</Button>}
+        />
+      )}
+    </main>
+  )
+}
+
 function DebtorDetailPage({
   debtors,
+  isLoading,
+  loadError,
+  onReload,
   onUpdateDebtor,
   onDeleteDebtor,
   onAddTransaction,
@@ -113,14 +147,26 @@ function DebtorDetailPage({
   }, [navigate])
 
   const handleDeleteDebtor = useCallback(
-    (debtorId) => {
-      onDeleteDebtor(debtorId)
+    async (debtorId) => {
+      await onDeleteDebtor(debtorId)
       navigate(HOME_PATH, { replace: true })
     },
     [navigate, onDeleteDebtor],
   )
 
   if (!debtor) {
+    if (isLoading) {
+      return <DebtorDetailStatus isLoading onBack={goHome} />
+    }
+    if (loadError) {
+      return (
+        <DebtorDetailStatus
+          message={loadError}
+          onBack={goHome}
+          onReload={onReload}
+        />
+      )
+    }
     return <NotFound authenticated onHome={goHome} />
   }
 
@@ -159,7 +205,10 @@ function AuthenticatedApp({ userId }) {
     debtors,
     totalBalance,
     pendingCount,
+    isLoading,
+    loadError,
     storageError,
+    reload,
     addDebtor,
     updateDebtor,
     removeDebtor,
@@ -172,7 +221,7 @@ function AuthenticatedApp({ userId }) {
     <BrowserRouter>
       <LegacyHashRedirect />
       <ScrollToTop />
-      <AppAlert>{storageError}</AppAlert>
+      <AppAlert>{storageError || (debtors.length > 0 ? loadError : '')}</AppAlert>
 
       <Routes>
         <Route
@@ -182,6 +231,9 @@ function AuthenticatedApp({ userId }) {
               debtors={debtors}
               totalBalance={totalBalance}
               pendingCount={pendingCount}
+              isLoading={isLoading}
+              loadError={loadError}
+              onReload={reload}
               onCreateDebtor={addDebtor}
               onAddTransaction={addTransaction}
             />
@@ -192,6 +244,9 @@ function AuthenticatedApp({ userId }) {
           element={
             <DebtorDetailPage
               debtors={debtors}
+              isLoading={isLoading}
+              loadError={loadError}
+              onReload={reload}
               onUpdateDebtor={updateDebtor}
               onDeleteDebtor={removeDebtor}
               onAddTransaction={addTransaction}
@@ -216,6 +271,6 @@ export default function App() {
     return isPublicPath(window.location.pathname) ? <Login /> : <NotFound />
   }
 
-  // Keying by user id remounts the data hook with that account's storage namespace.
+  // Keying by user id remounts the data hook for the newly signed-in account.
   return <AuthenticatedApp key={user.id} userId={user.id} />
 }

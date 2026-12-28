@@ -4,72 +4,31 @@ import {
   STORAGE_KEY,
   USER_STORAGE_PREFIX,
 } from '../config'
-import { isValidISODate, todayISO } from '../utils/date'
+import {
+  deleteDebtorRow,
+  fetchDebtors,
+  insertDebtor,
+  insertDebtors,
+  updateDebtorRow,
+} from '../data/debtorApi'
 import { normalizeAvatarId } from '../utils/avatars'
+import {
+  cleanText,
+  MAX_NAME_LENGTH,
+  MAX_NOTE_LENGTH,
+  MAX_PHONE_LENGTH,
+  normalizeDebtor,
+  normalizeTransaction,
+  sanitizeDebtors,
+} from '../utils/debtors'
 import { roundMoney } from '../utils/format'
 import { createId } from '../utils/id'
 
-const MAX_NAME_LENGTH = 80
-const MAX_PHONE_LENGTH = 40
-const MAX_NOTE_LENGTH = 240
-const MAX_REASON_LENGTH = 240
+export { normalizeDebtor, sanitizeDebtors }
 
 /* -------------------------------------------------------------------------- */
-/*  Normalization and defensive reading                                       */
+/*  Legacy localStorage backup (migrated once to Neon)                        */
 /* -------------------------------------------------------------------------- */
-
-const cleanText = (value, maxLength) =>
-  typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
-
-const isValidTimestamp = (value) =>
-  typeof value === 'string' && !Number.isNaN(Date.parse(value))
-
-function normalizeTransaction(raw) {
-  if (!raw || typeof raw !== 'object') return null
-
-  const type = raw.type === 'loan' || raw.type === 'payment' ? raw.type : null
-  const amount = roundMoney(Number(raw.amount))
-
-  if (!type || !Number.isFinite(amount) || amount <= 0) return null
-
-  return {
-    id: typeof raw.id === 'string' && raw.id ? raw.id : createId(),
-    type,
-    amount,
-    date: isValidISODate(raw.date) ? raw.date : todayISO(),
-    reason: cleanText(raw.reason, MAX_REASON_LENGTH),
-    createdAt: isValidTimestamp(raw.createdAt)
-      ? raw.createdAt
-      : new Date().toISOString(),
-  }
-}
-
-function normalizeDebtor(raw) {
-  if (!raw || typeof raw !== 'object') return null
-
-  const name = cleanText(raw.name, MAX_NAME_LENGTH)
-  if (!name) return null
-
-  return {
-    id: typeof raw.id === 'string' && raw.id ? raw.id : createId(),
-    name,
-    phone: cleanText(raw.phone, MAX_PHONE_LENGTH),
-    note: cleanText(raw.note, MAX_NOTE_LENGTH),
-    avatar: normalizeAvatarId(raw.avatar),
-    createdAt: isValidTimestamp(raw.createdAt)
-      ? raw.createdAt
-      : new Date().toISOString(),
-    transactions: Array.isArray(raw.transactions)
-      ? raw.transactions.map(normalizeTransaction).filter(Boolean)
-      : [],
-  }
-}
-
-/** Validates any stored data. Never throws: it discards invalid entries. */
-export function sanitizeDebtors(value) {
-  if (!Array.isArray(value)) return []
-  return value.map(normalizeDebtor).filter(Boolean)
-}
 
 export function getUserStorageKey(userId) {
   const id = String(userId ?? '').trim()
@@ -77,72 +36,74 @@ export function getUserStorageKey(userId) {
   return `${USER_STORAGE_PREFIX}${encodeURIComponent(id)}`
 }
 
-function readStoredList(storageKey) {
+function safeGetItem(storageKey) {
+  if (typeof window === 'undefined') return null
   try {
-    const raw = window.localStorage.getItem(storageKey)
-    if (raw === null) return null
+    return window.localStorage.getItem(storageKey)
+  } catch (error) {
+    console.warn('[Spot Me] Could not read local data.', error)
+    return null
+  }
+}
+
+function readStoredList(storageKey) {
+  const raw = safeGetItem(storageKey)
+  if (raw === null) return null
+
+  try {
     return sanitizeDebtors(JSON.parse(raw))
   } catch (error) {
-    console.warn('[Spot Me] Could not read the saved data.', error)
+    console.warn('[Spot Me] Could not read the saved local data.', error)
     return null
   }
 }
 
-/**
- * Moves the pre-auth global data to the first account that signs in.
- * A marker prevents a second account from ever claiming the same legacy data.
- */
-function migrateLegacyDebtors(userKey) {
-  if (typeof window === 'undefined') return null
+function readLocalBackup(userId) {
+  const userKey = getUserStorageKey(userId)
+  const owner = safeGetItem(LEGACY_STORAGE_OWNER_KEY)
+  const canClaimLegacy = !owner || owner === userKey
+
+  let legacyPresent = false
+  let legacyDebtors = []
+
+  if (canClaimLegacy) {
+    const legacyRaw = safeGetItem(STORAGE_KEY)
+    if (legacyRaw !== null) {
+      legacyPresent = true
+      try {
+        legacyDebtors = sanitizeDebtors(JSON.parse(legacyRaw))
+      } catch (error) {
+        console.warn('[Spot Me] Could not read the legacy saved data.', error)
+      }
+    }
+  }
+
+  const byId = new Map()
+  for (const debtor of readStoredList(userKey) ?? []) byId.set(debtor.id, debtor)
+  for (const debtor of legacyDebtors) {
+    if (!byId.has(debtor.id)) byId.set(debtor.id, debtor)
+  }
+
+  return {
+    userKey,
+    legacyPresent,
+    canClaimLegacy,
+    debtors: [...byId.values()],
+  }
+}
+
+function clearLocalBackup(backup) {
+  if (typeof window === 'undefined') return
 
   try {
-    const owner = window.localStorage.getItem(LEGACY_STORAGE_OWNER_KEY)
-    if (owner && owner !== userKey) return null
-
-    const legacyRaw = window.localStorage.getItem(STORAGE_KEY)
-    if (legacyRaw === null) return null
-
-    let legacyDebtors
-    try {
-      legacyDebtors = sanitizeDebtors(JSON.parse(legacyRaw))
-    } catch (parseError) {
-      console.warn('[Spot Me] Could not read the legacy saved data.', parseError)
-      return null
-    }
-
-    if (window.localStorage.getItem(userKey) !== null) {
-      // Same account already received the data in an earlier partial migration.
-      if (owner === userKey) {
-        try {
-          window.localStorage.removeItem(STORAGE_KEY)
-        } catch {
-          // Ignore cleanup failures; the owner marker already protects the data.
-        }
-      }
-      return null
-    }
-
-    try {
-      window.localStorage.setItem(LEGACY_STORAGE_OWNER_KEY, userKey)
-      window.localStorage.setItem(userKey, JSON.stringify(legacyDebtors))
+    window.localStorage.removeItem(backup.userKey)
+    if (backup.legacyPresent && backup.canClaimLegacy) {
+      window.localStorage.setItem(LEGACY_STORAGE_OWNER_KEY, backup.userKey)
       window.localStorage.removeItem(STORAGE_KEY)
-    } catch (writeError) {
-      console.warn('[Spot Me] Could not finish migrating the legacy data.', writeError)
-      // Keep showing the migrated data in memory; the next load retries the write.
     }
-
-    return legacyDebtors
   } catch (error) {
-    console.warn('[Spot Me] Could not migrate the legacy saved data.', error)
-    return null
+    console.warn('[Spot Me] Could not clean up the local backup.', error)
   }
-}
-
-function readStoredDebtors(userKey) {
-  if (typeof window === 'undefined') return []
-  const migrated = migrateLegacyDebtors(userKey)
-  if (migrated) return migrated
-  return readStoredList(userKey) ?? []
 }
 
 /* -------------------------------------------------------------------------- */
@@ -181,157 +142,301 @@ export function sortTransactions(transactions) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Debtor state + localStorage persistence, scoped to the signed-in user.
- *
- * To migrate to a REST API or Firebase later, only replace:
- *   - readStoredDebtors()   -> initial remote fetch
- *   - the save effect       -> POST/PUT/DELETE calls
- * Components never know where the data is persisted.
+ * Debtor state persisted in Neon (Postgres via the Data API), scoped to the
+ * signed-in user by RLS and the `user_id` filter.
  */
 export function useDebtors(userId) {
-  const storageKey = getUserStorageKey(userId)
-  const [debtors, setDebtors] = useState(() => readStoredDebtors(storageKey))
-  const [storageError, setStorageError] = useState(null)
+  const [debtors, setDebtors] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [storageError, setStorageError] = useState('')
 
-  // Avoids rewriting on mount, so corrupted or older data is not overwritten.
-  const lastSerializedRef = useRef(null)
-  const serialized = JSON.stringify(debtors)
-  if (lastSerializedRef.current === null) lastSerializedRef.current = serialized
+  const debtorsRef = useRef([])
+  const mountedRef = useRef(true)
+  const requestIdRef = useRef(0)
+  const inFlightLoadRef = useRef(false)
+  const mutationCountRef = useRef(0)
+  const mutationSeqRef = useRef(0)
 
-  useEffect(() => {
-    if (serialized === lastSerializedRef.current) return
+  const commitDebtors = useCallback((next) => {
+    debtorsRef.current = next
+    if (mountedRef.current) setDebtors(next)
+  }, [])
 
-    try {
-      window.localStorage.setItem(storageKey, serialized)
-      lastSerializedRef.current = serialized
-      setStorageError((current) => (current ? null : current))
-    } catch (error) {
-      console.error('[Spot Me] Could not save the data.', error)
-      setStorageError(
-        'No se pudo guardar en este dispositivo. Revisa el espacio disponible o el modo privado del navegador.',
-      )
-    }
-  }, [serialized, storageKey])
+  const loadFromCloud = useCallback(
+    async ({ silent = false } = {}) => {
+      if (silent && inFlightLoadRef.current) return
 
-  // Sync across open tabs (same signed-in account only).
-  useEffect(() => {
-    const handleStorage = (event) => {
-      if (event.key !== storageKey) return
+      const requestId = ++requestIdRef.current
+      inFlightLoadRef.current = true
+      const startMutationSeq = mutationSeqRef.current
+
+      if (!silent) {
+        setIsLoading(true)
+        setLoadError('')
+      }
 
       try {
-        const incoming = event.newValue ? sanitizeDebtors(JSON.parse(event.newValue)) : []
-        setDebtors(incoming)
-        lastSerializedRef.current = event.newValue ?? '[]'
+        let remote = await fetchDebtors(userId)
+        if (requestId !== requestIdRef.current) return
+        if (startMutationSeq !== mutationSeqRef.current) return
+
+        if (remote.length === 0) {
+          const backup = readLocalBackup(userId)
+
+          if (backup.debtors.length > 0) {
+            const migrated = await insertDebtors(backup.debtors)
+            clearLocalBackup(backup)
+            if (requestId !== requestIdRef.current) return
+            remote = migrated.length > 0 ? migrated : backup.debtors
+          } else {
+            clearLocalBackup(backup)
+          }
+        } else {
+          // Cloud is the source of truth from now on. Drop any obsolete local
+          // backup so it cannot be re-imported if the user deletes everything.
+          clearLocalBackup(readLocalBackup(userId))
+        }
+
+        if (requestId !== requestIdRef.current) return
+        if (startMutationSeq !== mutationSeqRef.current) return
+
+        commitDebtors(remote)
+        if (mountedRef.current) {
+          setLoadError('')
+          setStorageError('')
+        }
       } catch (error) {
-        console.warn('[Spot Me] External change with an invalid format.', error)
+        console.error('[Spot Me] Could not load debtors from Neon.', error)
+        if (requestId !== requestIdRef.current) return
+
+        const message =
+          error?.message ||
+          'No se pudieron cargar los deudores desde la nube. Inténtalo de nuevo.'
+
+        if (mountedRef.current) {
+          if (silent) setStorageError(message)
+          else setLoadError(message)
+        }
+      } finally {
+        if (requestId === requestIdRef.current) {
+          inFlightLoadRef.current = false
+          if (!silent && mountedRef.current) setIsLoading(false)
+        }
       }
+    },
+    [userId, commitDebtors],
+  )
+
+  // Initial load on mount and whenever the signed-in account changes.
+  useEffect(() => {
+    mountedRef.current = true
+    loadFromCloud({ silent: false })
+
+    return () => {
+      mountedRef.current = false
+      requestIdRef.current += 1
+      inFlightLoadRef.current = false
+    }
+  }, [loadFromCloud])
+
+  // Pick up changes made on other devices when the app regains focus.
+  useEffect(() => {
+    const refreshFromCloud = () => {
+      if (document.hidden) return
+      if (inFlightLoadRef.current || mutationCountRef.current > 0) return
+      loadFromCloud({ silent: true })
     }
 
-    window.addEventListener('storage', handleStorage)
-    return () => window.removeEventListener('storage', handleStorage)
-  }, [storageKey])
+    window.addEventListener('focus', refreshFromCloud)
+    window.addEventListener('online', refreshFromCloud)
+    document.addEventListener('visibilitychange', refreshFromCloud)
 
-  const addDebtor = useCallback(({ name, phone = '', note = '', avatar = '' }) => {
-    const cleanName = cleanText(name, MAX_NAME_LENGTH)
-    if (!cleanName) throw new Error('El nombre del deudor es obligatorio.')
-
-    const debtor = {
-      id: createId(),
-      name: cleanName,
-      phone: cleanText(phone, MAX_PHONE_LENGTH),
-      note: cleanText(note, MAX_NOTE_LENGTH),
-      avatar: normalizeAvatarId(avatar),
-      createdAt: new Date().toISOString(),
-      transactions: [],
+    return () => {
+      window.removeEventListener('focus', refreshFromCloud)
+      window.removeEventListener('online', refreshFromCloud)
+      document.removeEventListener('visibilitychange', refreshFromCloud)
     }
+  }, [loadFromCloud])
 
-    setDebtors((current) => [debtor, ...current])
-    return debtor
+  const reload = useCallback(() => loadFromCloud({ silent: false }), [loadFromCloud])
+
+  const runMutation = useCallback(async (task) => {
+    mutationCountRef.current += 1
+    mutationSeqRef.current += 1
+
+    try {
+      return await task()
+    } finally {
+      mutationCountRef.current = Math.max(0, mutationCountRef.current - 1)
+      mutationSeqRef.current += 1
+    }
   }, [])
 
-  const updateDebtor = useCallback((debtorId, patch = {}) => {
-    setDebtors((current) =>
-      current.map((debtor) => {
-        if (debtor.id !== debtorId) return debtor
+  const addDebtor = useCallback(
+    async ({ name, phone = '', note = '', avatar = '' }) => {
+      const cleanName = cleanText(name, MAX_NAME_LENGTH)
+      if (!cleanName) throw new Error('El nombre del deudor es obligatorio.')
 
-        const nextName = cleanText(patch.name ?? debtor.name, MAX_NAME_LENGTH)
-        return {
-          ...debtor,
-          name: nextName || debtor.name,
-          phone:
-            patch.phone === undefined
-              ? debtor.phone
-              : cleanText(patch.phone, MAX_PHONE_LENGTH),
-          note:
-            patch.note === undefined
-              ? debtor.note
-              : cleanText(patch.note, MAX_NOTE_LENGTH),
-          avatar:
-            patch.avatar === undefined
-              ? debtor.avatar
-              : normalizeAvatarId(patch.avatar),
+      const debtor = {
+        id: createId(),
+        name: cleanName,
+        phone: cleanText(phone, MAX_PHONE_LENGTH),
+        note: cleanText(note, MAX_NOTE_LENGTH),
+        avatar: normalizeAvatarId(avatar),
+        createdAt: new Date().toISOString(),
+        transactions: [],
+      }
+
+      return runMutation(async () => {
+        const saved = await insertDebtor(debtor)
+        commitDebtors([saved, ...debtorsRef.current.filter((item) => item.id !== saved.id)])
+        return saved
+      })
+    },
+    [commitDebtors, runMutation],
+  )
+
+  const updateDebtor = useCallback(
+    async (debtorId, patch = {}) => {
+      const current = debtorsRef.current.find((debtor) => debtor.id === debtorId)
+      if (!current) {
+        throw new Error('El deudor ya no existe. Recarga la página e inténtalo de nuevo.')
+      }
+
+      const nextName = cleanText(patch.name ?? current.name, MAX_NAME_LENGTH)
+      const updated = {
+        ...current,
+        name: nextName || current.name,
+        phone:
+          patch.phone === undefined
+            ? current.phone
+            : cleanText(patch.phone, MAX_PHONE_LENGTH),
+        note:
+          patch.note === undefined
+            ? current.note
+            : cleanText(patch.note, MAX_NOTE_LENGTH),
+        avatar:
+          patch.avatar === undefined
+            ? current.avatar
+            : normalizeAvatarId(patch.avatar),
+      }
+
+      return runMutation(async () => {
+        const saved = await updateDebtorRow(updated)
+        commitDebtors(
+          debtorsRef.current.map((debtor) => (debtor.id === saved.id ? saved : debtor)),
+        )
+        return saved
+      })
+    },
+    [commitDebtors, runMutation],
+  )
+
+  const removeDebtor = useCallback(
+    async (debtorId) => {
+      return runMutation(async () => {
+        await deleteDebtorRow(debtorId)
+        commitDebtors(debtorsRef.current.filter((debtor) => debtor.id !== debtorId))
+      })
+    },
+    [commitDebtors, runMutation],
+  )
+
+  const addTransaction = useCallback(
+    async (debtorId, input) => {
+      const transaction = normalizeTransaction({
+        ...input,
+        id: createId(),
+        createdAt: new Date().toISOString(),
+      })
+
+      if (!transaction) throw new Error('El movimiento no es válido.')
+
+      return runMutation(async () => {
+        const current = debtorsRef.current.find((debtor) => debtor.id === debtorId)
+        if (!current) {
+          throw new Error('El deudor ya no existe. Recarga la página e inténtalo de nuevo.')
         }
-      }),
-    )
-  }, [])
 
-  const removeDebtor = useCallback((debtorId) => {
-    setDebtors((current) => current.filter((debtor) => debtor.id !== debtorId))
-  }, [])
+        const saved = await updateDebtorRow({
+          ...current,
+          transactions: [...current.transactions, transaction],
+        })
+        commitDebtors(
+          debtorsRef.current.map((debtor) => (debtor.id === saved.id ? saved : debtor)),
+        )
 
-  const addTransaction = useCallback((debtorId, input) => {
-    const transaction = normalizeTransaction({
-      ...input,
-      id: createId(),
-      createdAt: new Date().toISOString(),
-    })
+        return saved.transactions.find((item) => item.id === transaction.id) ?? transaction
+      })
+    },
+    [commitDebtors, runMutation],
+  )
 
-    if (!transaction) throw new Error('El movimiento no es válido.')
-
-    setDebtors((current) =>
-      current.map((debtor) =>
-        debtor.id === debtorId
-          ? { ...debtor, transactions: [...debtor.transactions, transaction] }
-          : debtor,
-      ),
-    )
-
-    return transaction
-  }, [])
-
-  const updateTransaction = useCallback((debtorId, transactionId, patch = {}) => {
-    setDebtors((current) =>
-      current.map((debtor) => {
-        if (debtor.id !== debtorId) return debtor
-
-        return {
-          ...debtor,
-          transactions: debtor.transactions.map((transaction) => {
-            if (transaction.id !== transactionId) return transaction
-            return (
-              normalizeTransaction({ ...transaction, ...patch, id: transaction.id }) ??
-              transaction
-            )
-          }),
+  const updateTransaction = useCallback(
+    async (debtorId, transactionId, patch = {}) => {
+      return runMutation(async () => {
+        const current = debtorsRef.current.find((debtor) => debtor.id === debtorId)
+        if (!current) {
+          throw new Error('El deudor ya no existe. Recarga la página e inténtalo de nuevo.')
         }
-      }),
-    )
-  }, [])
 
-  const removeTransaction = useCallback((debtorId, transactionId) => {
-    setDebtors((current) =>
-      current.map((debtor) =>
-        debtor.id === debtorId
-          ? {
-              ...debtor,
-              transactions: debtor.transactions.filter(
-                (transaction) => transaction.id !== transactionId,
-              ),
-            }
-          : debtor,
-      ),
-    )
-  }, [])
+        const existing = current.transactions.find((item) => item.id === transactionId)
+        if (!existing) {
+          throw new Error(
+            'El movimiento ya no existe. Recarga la página e inténtalo de nuevo.',
+          )
+        }
+
+        const nextTransaction = normalizeTransaction({
+          ...existing,
+          ...patch,
+          id: existing.id,
+          createdAt: existing.createdAt,
+        })
+        if (!nextTransaction) throw new Error('El movimiento no es válido.')
+
+        const saved = await updateDebtorRow({
+          ...current,
+          transactions: current.transactions.map((item) =>
+            item.id === transactionId ? nextTransaction : item,
+          ),
+        })
+        commitDebtors(
+          debtorsRef.current.map((debtor) => (debtor.id === saved.id ? saved : debtor)),
+        )
+
+        return saved.transactions.find((item) => item.id === transactionId) ?? nextTransaction
+      })
+    },
+    [commitDebtors, runMutation],
+  )
+
+  const removeTransaction = useCallback(
+    async (debtorId, transactionId) => {
+      return runMutation(async () => {
+        const current = debtorsRef.current.find((debtor) => debtor.id === debtorId)
+        if (!current) {
+          throw new Error('El deudor ya no existe. Recarga la página e inténtalo de nuevo.')
+        }
+
+        if (!current.transactions.some((item) => item.id === transactionId)) {
+          throw new Error(
+            'El movimiento ya no existe. Recarga la página e inténtalo de nuevo.',
+          )
+        }
+
+        const saved = await updateDebtorRow({
+          ...current,
+          transactions: current.transactions.filter((item) => item.id !== transactionId),
+        })
+        commitDebtors(
+          debtorsRef.current.map((debtor) => (debtor.id === saved.id ? saved : debtor)),
+        )
+      })
+    },
+    [commitDebtors, runMutation],
+  )
 
   const totalBalance = useMemo(() => getTotalBalance(debtors), [debtors])
 
@@ -344,7 +449,10 @@ export function useDebtors(userId) {
     debtors,
     totalBalance,
     pendingCount,
+    isLoading,
+    loadError,
     storageError,
+    reload,
     addDebtor,
     updateDebtor,
     removeDebtor,

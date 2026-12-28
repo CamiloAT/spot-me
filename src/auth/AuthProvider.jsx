@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { authClient, isAuthConfigured } from './authClient'
+import { isNeonConfigured, neonClient } from './authClient'
 
 const AuthContext = createContext(null)
 
@@ -10,13 +10,13 @@ const MISSING_CONFIG_VALUE = {
   sessionError: null,
   user: null,
   signInWithGoogle: async () => {
-    throw new Error('Neon Auth no está configurado.')
+    throw new Error('Neon no está configurado.')
   },
   signOut: async () => {},
 }
 
 function ConfiguredAuthProvider({ children }) {
-  const session = authClient.useSession()
+  const session = neonClient.auth.useSession()
   const [signedOut, setSignedOut] = useState(false)
   const sessionUser = session.data?.user ?? null
 
@@ -31,7 +31,7 @@ function ConfiguredAuthProvider({ children }) {
     setSignedOut(false)
     const callbackURL = `${window.location.origin}${window.location.pathname}`
 
-    const result = await authClient.signIn.social({
+    const result = await neonClient.auth.signIn.social({
       provider: 'google',
       callbackURL,
     })
@@ -44,7 +44,7 @@ function ConfiguredAuthProvider({ children }) {
   }, [])
 
   const signOut = useCallback(async () => {
-    const result = await authClient.signOut()
+    const result = await neonClient.auth.signOut()
 
     if (result?.error) {
       throw new Error(result.error.message || 'No se pudo cerrar la sesión.')
@@ -77,7 +77,7 @@ function ConfiguredAuthProvider({ children }) {
 }
 
 export function AuthProvider({ children }) {
-  if (!isAuthConfigured) {
+  if (!isNeonConfigured) {
     return (
       <AuthContext.Provider value={MISSING_CONFIG_VALUE}>
         {children}

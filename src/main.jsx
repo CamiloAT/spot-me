@@ -11,7 +11,7 @@ import App from './App'
 import { AuthProvider } from './auth/AuthProvider'
 import { ThemeProvider } from './theme/ThemeProvider'
 
-// The service worker precaches the shell and assets so the app keeps working offline once loaded.
+// The service worker precaches the shell and assets so the installed PWA can open offline.
 registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')).render(

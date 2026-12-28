@@ -8,6 +8,7 @@ import QuickActions from '../../components/QuickActions/QuickActions'
 import TransactionForm from '../../components/TransactionForm/TransactionForm'
 import UserMenu from '../../components/UserMenu/UserMenu'
 import {
+  AlertTriangleIcon,
   LockIcon,
   LogoMark,
   SearchIcon,
@@ -30,6 +31,9 @@ export default function Home({
   debtors,
   totalBalance,
   pendingCount,
+  isLoading = false,
+  loadError = '',
+  onReload,
   onCreateDebtor,
   onOpenDebtor,
   onAddTransaction,
@@ -87,6 +91,9 @@ export default function Home({
   }, [debtorsWithBalance, filter, query])
 
   const hasDebtors = debtors.length > 0
+  const showLoading = isLoading && !hasDebtors
+  const showLoadError = !isLoading && Boolean(loadError) && !hasDebtors
+  const dataReady = !showLoading && !showLoadError
 
   const filters = creditCount
     ? [...FILTERS, { id: 'credit', label: 'A favor' }]
@@ -105,13 +112,14 @@ export default function Home({
       ? visibleDebtors.filter((debtor) => debtor.balance < -0.004)
       : visibleDebtors
 
-  const handleCreate = (data) => {
-    const debtor = onCreateDebtor(data)
+  const handleCreate = async (data) => {
+    const debtor = await onCreateDebtor(data)
     if (debtor?.id) onOpenDebtor(debtor.id)
+    return debtor
   }
 
   const handleTransactionSubmit = ({ debtorId, ...transaction }) => {
-    onAddTransaction(debtorId, transaction)
+    return onAddTransaction(debtorId, transaction)
   }
 
   const clearFilters = () => {
@@ -145,20 +153,28 @@ export default function Home({
           <span className="total-card__ring total-card__ring--one" aria-hidden="true" />
           <span className="total-card__ring total-card__ring--two" aria-hidden="true" />
           <div className="total-card__top">
-            <p className="total-card__label">{totalLabel}</p>
+            <p className="total-card__label">
+              {dataReady ? totalLabel : 'Total por cobrar'}
+            </p>
             {hasDebtors ? (
               <span className="total-card__badge">
                 {pendingCount} pendiente{pendingCount === 1 ? '' : 's'}
               </span>
             ) : null}
           </div>
-          <p className="total-card__amount">{formatMoney(totalBalance)}</p>
+          <p className="total-card__amount">
+            {dataReady ? formatMoney(totalBalance) : '—'}
+          </p>
           <p className="total-card__hint">
-            {hasDebtors
-              ? `${debtors.length} deudor${debtors.length === 1 ? '' : 'es'} en tu libreta${
-                  settledCount ? ` · ${settledCount} al día` : ''
-                }${creditCount ? ` · ${creditCount} a favor` : ''}`
-              : 'Agrega a tu primer deudor y empieza a llevar la cuenta.'}
+            {showLoading
+              ? 'Cargando tus deudores desde la nube…'
+              : showLoadError
+                ? 'No se pudieron cargar tus datos.'
+                : hasDebtors
+                  ? `${debtors.length} deudor${debtors.length === 1 ? '' : 'es'} en tu libreta${
+                      settledCount ? ` · ${settledCount} al día` : ''
+                    }${creditCount ? ` · ${creditCount} a favor` : ''}`
+                  : 'Agrega a tu primer deudor y empieza a llevar la cuenta.'}
           </p>
         </section>
 
@@ -175,7 +191,28 @@ export default function Home({
           ) : null}
         </div>
 
-        {hasDebtors ? (
+        {showLoading ? (
+          <div role="status" aria-live="polite">
+            <EmptyState
+              icon={<span className="home-spinner" aria-hidden="true" />}
+              title="Cargando tus deudores…"
+              description="Sincronizando con la nube de Neon."
+            />
+          </div>
+        ) : showLoadError ? (
+          <EmptyState
+            icon={<AlertTriangleIcon size={26} />}
+            title="No se pudieron cargar tus deudores"
+            description={loadError}
+            action={
+              <Button onClick={onReload}>
+                Reintentar
+              </Button>
+            }
+          />
+        ) : null}
+
+        {dataReady && hasDebtors ? (
           <div className="home-toolbar">
             <div className="search">
               <SearchIcon size={18} className="search__icon" />
@@ -218,7 +255,7 @@ export default function Home({
           </div>
         ) : null}
 
-        {!hasDebtors ? (
+        {dataReady && !hasDebtors ? (
           <EmptyState
             icon={<WalletIcon size={26} />}
             title="Tu libreta está vacía"
@@ -230,7 +267,7 @@ export default function Home({
               </Button>
             }
           />
-        ) : filteredDebtors.length === 0 ? (
+        ) : dataReady && filteredDebtors.length === 0 ? (
           <EmptyState
             icon={<SearchIcon size={26} />}
             title="Sin resultados"
@@ -241,7 +278,7 @@ export default function Home({
               </Button>
             }
           />
-        ) : (
+        ) : dataReady ? (
           <ul className="debtor-list">
             {filteredDebtors.map((debtor) => (
               <DebtorRow
@@ -252,10 +289,10 @@ export default function Home({
               />
             ))}
           </ul>
-        )}
+        ) : null}
       </section>
 
-      {!showForm && !transactionForm ? (
+      {dataReady && !showForm && !transactionForm ? (
         <QuickActions
           canRegisterTransactions={hasDebtors}
           onAddDebtor={() => setShowForm(true)}
@@ -266,7 +303,7 @@ export default function Home({
 
       <footer className="app-footer">
         <LockIcon size={13} />
-        <span>Datos guardados en este dispositivo, asociados a tu cuenta · Funciona sin conexión</span>
+        <span>Datos sincronizados en la nube</span>
       </footer>
 
       {showForm ? (

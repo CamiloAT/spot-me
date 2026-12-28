@@ -116,27 +116,29 @@ export default function Login({ status = 'login' }) {
             Configuración pendiente
           </span>
           <h1 className="login__title" id="login-title">
-            Neon Auth no está configurado
+            Neon Auth y Data API no están configurados
           </h1>
           <p className="login__description">
-            Para permitir el acceso con Google falta la URL de autenticación de tu
-            proyecto de Neon.
+            Para iniciar sesión con Google y guardar tus deudores en la nube faltan las
+            URL de autenticación y de la Data API de tu proyecto de Neon.
           </p>
 
           <div className="login__setup">
             <p className="login__setup-label">
-              Añade esta variable en un archivo <code>.env.local</code> en la raíz del
+              Añade estas variables en un archivo <code>.env.local</code> en la raíz del
               proyecto:
             </p>
             <pre className="login__code">
               <code>
-                VITE_NEON_AUTH_URL=https://ep-xxxx.neonauth.&lt;región&gt;.aws.neon.tech/neondb/auth
+                VITE_NEON_AUTH_URL=https://ep-xxxx.neonauth.&lt;región&gt;.aws.neon.tech/neondb/auth{'\n'}
+                VITE_NEON_DATA_API_URL=https://ep-xxxx.apirest.&lt;región&gt;.aws.neon.tech/neondb/rest/v1
               </code>
             </pre>
             <p className="login__setup-hint">
-              Sustituye el valor por la <strong>Auth Base URL</strong> de tu rama en
-              Neon y reinicia el servidor de desarrollo (o vuelve a ejecutar{' '}
-              <code>npm run build</code>).
+              Copia la <strong>Auth Base URL</strong> y la <strong>API URL</strong> de la
+              Data API de tu rama en Neon. La URL de la Data API se deduce
+              automáticamente si solo defines la de Auth. Después reinicia el servidor
+              de desarrollo (o vuelve a ejecutar <code>npm run build</code>).
             </p>
           </div>
         </section>
@@ -185,7 +187,7 @@ export default function Login({ status = 'login' }) {
 
         <p className="login__note">
           <LockIcon size={13} />
-          <span>Tus deudores se guardan en este dispositivo, asociados a tu cuenta.</span>
+          <span>Tus deudores se guardan en la nube de Neon y se sincronizan entre tus dispositivos.</span>
         </p>
       </section>
 

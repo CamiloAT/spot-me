@@ -295,6 +295,28 @@
   flex-shrink: 0;
 }
 
+@keyframes home-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.home-spinner {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: home-spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-spinner {
+    animation-duration: 1.8s;
+  }
+}
+
 @media (min-width: 640px) {
   .total-card {
     padding: 26px;

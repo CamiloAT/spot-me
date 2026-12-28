@@ -8,6 +8,11 @@
   line-height: 1.55;
 }
 
-.confirm__message + .form-actions {
+.confirm__message + .form-actions,
+.confirm__message ~ .form-actions {
   margin-top: 20px;
+}
+
+.confirm__message + .form__error {
+  margin-top: 12px;
 }

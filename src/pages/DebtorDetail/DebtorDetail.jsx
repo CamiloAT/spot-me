@@ -73,27 +73,27 @@ export default function DebtorDetail({
           ? 'No hay saldo pendiente con esta persona.'
           : 'Ha pagado más de lo prestado; el saldo queda a su favor.'
 
-  const handleTransactionSubmit = (data) => {
+  const handleTransactionSubmit = async (data) => {
     if (transactionModal?.transaction) {
-      onUpdateTransaction(debtor.id, transactionModal.transaction.id, data)
+      await onUpdateTransaction(debtor.id, transactionModal.transaction.id, data)
     } else {
-      onAddTransaction(debtor.id, data)
+      await onAddTransaction(debtor.id, data)
     }
   }
 
   const handleEditDebtor = (data) => {
-    onUpdateDebtor(debtor.id, data)
+    return onUpdateDebtor(debtor.id, data)
   }
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!confirm) return
 
     if (confirm.kind === 'debtor') {
-      onDeleteDebtor(debtor.id)
+      await onDeleteDebtor(debtor.id)
       return
     }
 
-    onRemoveTransaction(debtor.id, confirm.transaction.id)
+    await onRemoveTransaction(debtor.id, confirm.transaction.id)
   }
 
   const phoneHref = debtor.phone ? `tel:${debtor.phone.replace(/[^\d+]/g, '')}` : ''
