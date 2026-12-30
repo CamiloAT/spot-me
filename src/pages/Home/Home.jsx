@@ -140,7 +140,7 @@ export default function Home({
     <main className="page page--home">
       <header className="app-header">
         <div className="brand">
-          <LogoMark size={44} />
+          <LogoMark size={56} />
           <div className="brand__text">
             <p className="brand__name">{APP_NAME}</p>
             <p className="brand__tagline">{APP_TAGLINE}</p>

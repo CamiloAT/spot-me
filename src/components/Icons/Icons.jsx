@@ -1,3 +1,4 @@
+import logoUrl from '../../assets/images/logo.png'
 import './Icons.css'
 
 const Svg = ({ size = 20, children, className = '', ...props }) => (
@@ -21,29 +22,15 @@ const Svg = ({ size = 20, children, className = '', ...props }) => (
 
 export function LogoMark({ size = 42, className = '' }) {
   return (
-    <svg
+    <img
       className={`logo-mark ${className}`.trim()}
+      src={logoUrl}
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      alt=""
       aria-hidden="true"
-      focusable="false"
-    >
-      <rect width="64" height="64" rx="17" fill="#173b2f" />
-      <circle cx="31" cy="33" r="16" fill="none" stroke="#f3ead9" strokeWidth="2.6" />
-      <text
-        x="31"
-        y="42.5"
-        textAnchor="middle"
-        fontFamily="Georgia, 'Times New Roman', serif"
-        fontSize="25"
-        fontWeight="700"
-        fill="#f3ead9"
-      >
-        S
-      </text>
-      <circle cx="48" cy="15" r="5" fill="#d9a441" />
-    </svg>
+      draggable="false"
+    />
   )
 }
 

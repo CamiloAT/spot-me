@@ -17,7 +17,8 @@ PWA mobile-first para gestionar préstamos personales: deudores, préstamos, dev
 - **Sincronización entre dispositivos**: la libreta se vuelve a cargar al enfocar la app o al recuperar conexión, así que los cambios hechos en el celular aparecen en el computador (y viceversa).
 - **Acciones rápidas**: botón flotante circular abajo a la derecha que difumina la pantalla y despliega opciones para añadir un deudor, registrar un préstamo o registrar una devolución desde Inicio.
 - **Persistencia en Neon Data API** con estados de carga, reintento y mensajes de error claros; las acciones de crear, editar, eliminar y registrar movimientos esperan la confirmación de la nube antes de cerrar el formulario.
-- **PWA instalable** con manifest, iconos, service worker, precache y aviso de instalación.
+- **PWA instalable** con manifest, iconos (generados a partir de `src/assets/images/logo.png`), service worker, precache y aviso de instalación.
+- **Marca Spot Me**: el logo de la mano con dinero aparece en el inicio de sesión, en el tablero y en los iconos de la PWA, con fondo verde sólido y esquinas redondeadas.
 - **Diseño de libreta limpia**: mobile-first, CSS puro, sin librerías de UI.
 - **Interfaz de escritorio**: a partir de `960px` la cabecera de Inicio y la barra superior del detalle quedan a los bordes, mientras el contenido principal se centra con un ancho máximo de `900px`. La búsqueda y los filtros van en una fila, la lista es unificada, la tipografía es más grande y las acciones rápidas quedan en un botón circular abajo a la derecha. El menú de cuenta usa solo un avatar circular. La vista móvil permanece igual.
 - **Tema claro y oscuro**: el menú de cuenta permite alternar el tema con un control sol/luna; la preferencia se guarda en `localStorage` y se aplica al inicio de sesión, al tablero, al detalle y a todos los modales y componentes. El cambio se funde suavemente entre paletas (se desactiva con `prefers-reduced-motion`) y, si no hay preferencia guardada, se usa el tema del sistema.
@@ -300,7 +301,7 @@ El service worker mantiene el shell de la app en caché, pero la libreta se lee 
 ```text
 spot-me/
 ├─ public/
-│  ├─ favicon.svg
+│  ├─ favicon.ico
 │  └─ icons/
 │     ├─ icon-192.png
 │     ├─ icon-512.png
@@ -308,8 +309,8 @@ spot-me/
 │     └─ apple-touch-icon.png
 ├─ src/
 │  ├─ assets/
-│  │  └─ images/                  # 10 ilustraciones: smile, penguin, heart, sunglasses,
-│  │                              # piggy-bank, cat, plant, rocket, coffee, rabbit (.webp)
+│  │  └─ images/                  # logo.png y 10 ilustraciones: smile, penguin, heart,
+│  │                              # sunglasses, piggy-bank, cat, plant, rocket, coffee, rabbit (.webp)
 │  ├─ auth/
 │  │  ├─ authClient.js           # Cliente @neon/neon-js (Auth + Data API) y URLs
 │  │  └─ AuthProvider.jsx        # Sesión, login con Google y cierre de sesión
@@ -331,7 +332,7 @@ spot-me/
 │  │  ├─ EmptyState/
 │  │  ├─ Form/                   # Form, FormField, FormActions y FormError
 │  │  ├─ IconButton/
-│  │  ├─ Icons/                  # Iconos SVG inline
+│  │  ├─ Icons/                  # Iconos SVG inline y componente LogoMark
 │  │  ├─ InstallPrompt/
 │  │  ├─ Modal/                  # Modal accesible (bottom sheet en móvil)
 │  │  ├─ QuickActions/           # Botón flotante y acciones rápidas
@@ -502,7 +503,7 @@ Configurada en `vite.config.js` con `vite-plugin-pwa`:
 - Manifest generado en el build como `manifest.webmanifest` (nombre, tema, iconos normales y maskable).
 - Precaché de HTML, JS, CSS, SVG, PNG, WEBP, WOFF y WOFF2 (incluye las fuentes locales y las fotos de perfil).
 - `navigateFallback: 'index.html'` para recargas directas.
-- Icono maskable con zona segura y `apple-touch-icon` para iOS.
+- Iconos PWA (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` y `favicon.ico`) derivados de `src/assets/images/logo.png`: fondo verde sólido, esquinas redondeadas en los iconos normales y zona segura en el maskable.
 
 ## Verificado
 
